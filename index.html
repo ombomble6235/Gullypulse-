@@ -1,0 +1,3183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GullyPulse</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+:root{
+  --bg:#050811;
+  --panel:#0d1424;
+  --panel2:#151f36;
+  --line:rgba(130,175,245,.22);
+  --text:#f6f9ff;
+  --muted:#9db0cc;
+  --green:#00e59b;
+  --gold:#ffb703;
+  --red:#ff3b5c;
+  --blue:#3a86ff;
+  --accent:#7b2cbf;
+}
+*{box-sizing:border-box;touch-action:manipulation}
+body{
+  margin:0;
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  color:var(--text);
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse 90% 45% at 50% -10%, rgba(58,134,255,.32), transparent 65%),
+    radial-gradient(ellipse 65% 35% at 90% 15%, rgba(0,229,155,.16), transparent 60%),
+    linear-gradient(180deg,#050811 0%,#070c18 55%,#04060d 100%);
+}
+header{
+  position:sticky;top:0;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 18px;
+  background:linear-gradient(90deg,rgba(8,12,24,.95),rgba(17,26,48,.92));
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(0,229,155,.28);
+  box-shadow:0 10px 30px rgba(0,0,0,.55);
+}
+.brand{
+  font-family:'Teko',sans-serif;font-size:28px;font-weight:700;
+  letter-spacing:2.5px;line-height:1;text-transform:uppercase;
+}
+.brand span{
+  background:linear-gradient(90deg,#00e59b,#3a86ff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.wrap{max-width:960px;margin:auto;padding:14px 14px 86px}
+.card{
+  background:linear-gradient(165deg,rgba(18,28,49,.95),rgba(9,14,26,.98));
+  border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;
+  box-shadow:0 18px 42px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);
+}
+h1,h2,h3,p{margin-top:0}
+h2{
+  font-family:'Teko',sans-serif;font-size:24px;letter-spacing:1px;
+  text-transform:uppercase;margin-bottom:10px;color:#e7f0ff;
+}
+h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin:14px 0 6px}
+label{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px;margin:10px 0 5px}
+input,select{
+  width:100%;background:#070c17;color:var(--text);
+  border:1px solid rgba(130,175,245,.26);border-radius:12px;
+  padding:11px 12px;font:inherit;min-width:0;outline:none;
+}
+input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(0,229,155,.16)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+button{
+  border:1px solid rgba(130,175,245,.25);border-radius:13px;
+  padding:12px 14px;font-weight:800;font:inherit;cursor:pointer;
+  background:linear-gradient(180deg,#1b2844,#10192d);color:var(--text);
+  min-height:46px;transition:transform .08s ease,box-shadow .15s ease,border-color .15s ease;
+}
+button:hover:not(:disabled){border-color:rgba(0,229,155,.55)}
+button:active:not(:disabled){transform:scale(.96)}
+button.primary{
+  background:linear-gradient(135deg,#00e59b,#00b894);
+  color:#031b13;border:0;box-shadow:0 8px 24px rgba(0,229,155,.32);
+}
+button.warn{
+  background:linear-gradient(180deg,rgba(255,59,92,.32),rgba(92,16,32,.95));
+  color:#ffe3e8;border-color:rgba(255,59,92,.65);
+}
+button:disabled{opacity:.35;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.muted{color:var(--muted)}.small{font-size:12px}
+
+.scoreline{
+  position:relative;overflow:hidden;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:14px;
+  padding:16px 18px;border-radius:16px;
+  background:
+    linear-gradient(125deg,rgba(0,229,155,.18),rgba(58,134,255,.14) 55%,rgba(123,44,191,.18)),
+    #070d1b;
+  border:1px solid rgba(0,229,155,.42);
+  box-shadow:0 12px 32px rgba(0,0,0,.45);
+}
+.scoreline::before{
+  content:'LIVE';position:absolute;top:10px;right:14px;
+  font-family:'Teko',sans-serif;font-size:13px;letter-spacing:2px;
+  padding:1px 8px;border-radius:999px;background:rgba(255,59,92,.22);
+  border:1px solid rgba(255,59,92,.65);color:#ff94a8;
+}
+.score{
+  font-family:'Teko',sans-serif;font-size:62px;font-weight:700;
+  letter-spacing:1px;line-height:.92;color:#fff;
+  text-shadow:0 0 28px rgba(0,229,155,.35);
+}
+.pill{
+  border:1px solid rgba(130,175,245,.32);border-radius:999px;
+  padding:5px 12px;color:#e7f0ff;font-size:12px;font-weight:700;
+  background:rgba(8,14,28,.85);white-space:nowrap;
+}
+
+.ballgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.ballgrid button{position:relative;z-index:2;pointer-events:auto;
+  font-family:'Teko',sans-serif;font-size:28px;letter-spacing:.6px;
+  padding:12px 4px;border-radius:15px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 6px 14px rgba(0,0,0,.35);
+}
+.ballgrid .boundary{
+  background:linear-gradient(180deg,rgba(0,229,155,.28),rgba(5,56,42,.92));
+  border-color:rgba(0,229,155,.7);color:#6effcf;
+  box-shadow:0 0 18px rgba(0,229,155,.2);
+}
+.ballgrid .extra{
+  font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;
+  background:linear-gradient(180deg,rgba(255,183,3,.24),rgba(68,46,6,.9));
+  border-color:rgba(255,183,3,.6);color:#ffd666;
+}
+.ballgrid .warn{
+  font-family:'Teko',sans-serif;font-size:24px;
+  background:linear-gradient(180deg,rgba(255,59,92,.42),rgba(95,12,30,.95));
+  border-color:rgba(255,59,92,.85);color:#fff;
+  box-shadow:0 0 20px rgba(255,59,92,.32);
+}
+
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid rgba(130,175,245,.14)}
+.row:last-child{border:0}.name{font-weight:800;font-size:15px}
+.hidden{display:none!important;pointer-events:none!important}
+.modal{position:fixed;inset:0;background:rgba(2,5,12,.82);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:14px;z-index:200;pointer-events:auto}
+.modalbox{width:min(520px,100%);max-height:90vh;overflow:auto;background:linear-gradient(180deg,#121d33,#0a101d);border:1px solid rgba(0,229,155,.35);border-radius:20px;padding:20px;box-shadow:0 24px 60px rgba(0,0,0,.7)}
+.notice{background:rgba(0,229,155,.1);border:1px solid rgba(0,229,155,.35);color:#b7ffe6;padding:10px 13px;border-radius:12px;margin-top:10px;font-weight:600}
+.alertwarn{background:rgba(255,59,92,.16);border:1px solid rgba(255,59,92,.6);color:#ffd2da;padding:10px 13px;border-radius:12px;margin-top:10px;font-weight:700}
+
+.batcard{
+  background:linear-gradient(160deg,#0e182c,#080e1a);
+  border:1px solid rgba(130,175,245,.22);border-radius:15px;padding:13px;
+}
+.batcard.active{
+  border-color:var(--green);
+  box-shadow:0 0 0 1px rgba(0,229,155,.45),0 12px 26px rgba(0,229,155,.14);
+}
+.bathead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px}
+.badge{
+  font-size:10px;font-weight:800;letter-spacing:.9px;padding:3px 9px;border-radius:999px;
+  background:rgba(0,229,155,.18);color:#5bffc8;border:1px solid rgba(0,229,155,.5);
+}
+.overstrip{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.ballpill{
+  padding:4px 10px;border-radius:999px;background:#091222;
+  border:1px solid rgba(130,175,245,.3);font-size:12px;font-weight:800;
+}
+.ballpill.b4,.ballpill.b6{border-color:var(--green);color:#5bffc8;background:rgba(0,229,155,.14)}
+.ballpill.bw{border-color:var(--red);color:#ff8ea3;background:rgba(255,59,92,.18)}
+.ballpill.be{border-color:var(--gold);color:#ffd666;background:rgba(255,183,3,.14)}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{text-align:left;padding:10px 6px;border-bottom:1px solid rgba(130,175,245,.14)}
+th{text-transform:uppercase;font-size:11px;letter-spacing:.8px;color:#8fa6c9;font-weight:700}
+tbody tr:hover td{background:rgba(0,229,155,.04)}
+
+@media(max-width:560px){
+  .wrap{padding:10px}.card{padding:13px;border-radius:17px}
+  .score{font-size:48px}.grid{grid-template-columns:1fr}
+  .ballgrid button{position:relative;z-index:2;pointer-events:auto;font-size:24px;padding:11px 2px}
+}
+
+.hero{
+  position:relative;overflow:hidden;
+  background:
+    radial-gradient(circle at 85% 20%, rgba(0,229,155,.26), transparent 48%),
+    radial-gradient(circle at 15% 85%, rgba(58,134,255,.28), transparent 52%),
+    linear-gradient(135deg,#0f1d38 0%,#081020 65%,#050914 100%);
+  border:1px solid rgba(0,229,155,.42);border-radius:22px;padding:24px 20px;
+  box-shadow:0 22px 55px rgba(0,0,0,.6);
+}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;
+  color:#5bffc8;background:rgba(0,229,155,.14);border:1px solid rgba(0,229,155,.45);
+  padding:4px 11px;border-radius:999px;margin-bottom:12px;
+}
+.hero h1{
+  font-family:'Teko',sans-serif;font-size:44px;line-height:.95;letter-spacing:1.5px;
+  text-transform:uppercase;margin:0 0 8px;color:#fff;
+}
+.hero h1 span{
+  background:linear-gradient(90deg,#00e59b,#4cc9f0);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:16px}
+.kpi{
+  background:rgba(6,11,22,.78);border:1px solid rgba(130,175,245,.24);
+  border-radius:14px;padding:11px 12px;
+}
+.kpi strong{display:block;font-family:'Teko',sans-serif;font-size:26px;line-height:1;color:#5bffc8;letter-spacing:.6px}
+.kpi span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.featgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.feat{
+  background:rgba(7,13,25,.82);border:1px solid rgba(130,175,245,.2);
+  border-radius:15px;padding:13px;
+}
+.feat b{display:block;color:#fff;font-size:14px;margin-bottom:3px}
+.feat span{font-size:12px;color:var(--muted)}
+@media(max-width:560px){
+  .hero h1{font-size:36px}
+  .kpis{grid-template-columns:1fr}
+  .featgrid{grid-template-columns:1fr}
+  .home-hero{flex-direction:column;align-items:flex-start}
+  .home-hero-btn{width:100%}
+  .dash-tile{min-height:142px;padding:15px 14px}
+}
+
+.app-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#070b11;border-bottom:1px solid rgba(255,255,255,.07);position:sticky;top:0;z-index:90;pointer-events:auto}
+.app-title{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:#f3f7fc}
+.hdr-actions{display:flex;gap:8px}
+.icon-btn{min-height:36px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:#dce7f5;font-size:13px}
+.dash-wrap{max-width:580px;margin:0 auto;padding:14px 14px 96px}
+.home-hero{
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:16px 18px;margin-bottom:14px;border-radius:20px;
+  background:
+    radial-gradient(circle at 90% 15%,rgba(0,229,155,.24),transparent 48%),
+    radial-gradient(circle at 12% 90%,rgba(58,134,255,.26),transparent 52%),
+    linear-gradient(145deg,#12203b,#0a1222);
+  border:1px solid rgba(0,229,155,.38);
+  box-shadow:0 14px 34px rgba(0,0,0,.45);
+}
+.home-hero-kicker{font-size:10px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:#5bffc8;margin-bottom:4px}
+.home-hero-title{font-family:'Teko',sans-serif;font-size:32px;line-height:.95;letter-spacing:1.2px;text-transform:uppercase;color:#fff;margin:0}
+.home-hero-sub{font-size:12px;color:#b4c5de;margin-top:4px}
+.home-hero-btn{min-height:40px;padding:8px 14px;border-radius:12px;font-size:12px;white-space:nowrap}
+.tile-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dash-tile{
+  background:linear-gradient(165deg,rgba(20,27,40,.96),rgba(12,17,27,.98));
+  border:1px solid rgba(130,175,245,.16);border-radius:20px;
+  padding:18px 16px;min-height:164px;display:flex;flex-direction:column;justify-content:flex-start;
+  text-align:left;cursor:pointer;transition:transform .12s ease,border-color .15s ease,background .15s ease;
+  box-shadow:0 10px 24px rgba(0,0,0,.35);
+}
+.dash-tile:hover{border-color:rgba(0,229,155,.55);background:linear-gradient(165deg,#192438,#101725)}
+.dash-tile:active{transform:scale(.97)}
+.tile-badge{
+  width:48px;height:48px;border-radius:15px;display:grid;place-items:center;
+  font-size:22px;margin-bottom:16px;border:1px solid rgba(255,255,255,.08);
+}
+.tb-green{background:rgba(16,96,64,.35);color:#2ee59d}
+.tb-gold{background:rgba(130,92,20,.35);color:#f5b731}
+.tb-blue{background:rgba(36,78,160,.35);color:#5c9eff}
+.tb-purple{background:rgba(104,45,148,.35);color:#c27dff}
+.tb-teal{background:rgba(20,96,86,.35);color:#38d9c0}
+.dash-tile h3{margin:0 0 6px;font-size:20px;font-weight:800;color:#fff;text-transform:none;letter-spacing:0}
+.dash-tile p{margin:0;font-size:13px;line-height:1.35;color:#9aa6b8}
+.dash-tile.wide{grid-column:1 / -1;min-height:126px}
+.recent-head{display:flex;align-items:center;justify-content:space-between;margin:20px 2px 10px}
+.recent-head h2{margin:0;font-size:19px;font-weight:800;color:#f3f7fc;text-transform:none;letter-spacing:0}
+.link-btn{background:none;border:0;padding:4px 6px;min-height:0;color:#2ee59d;font-size:14px;font-weight:700}
+.recent-card{background:#12161e;border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:12px 14px}
+.bottom-nav{
+  position:fixed;left:0;right:0;bottom:0;z-index:90;pointer-events:auto;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  background:#0a0e14;border-top:1px solid rgba(255,255,255,.08);padding:6px 4px env(safe-area-inset-bottom,6px);
+}
+.nav-btn{
+  background:none;border:0;border-radius:10px;min-height:50px;padding:4px 2px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:#8d99ad;font-size:11px;font-weight:700;
+}
+.nav-btn.active{color:#2ee59d}
+.nav-ico{font-size:18px;line-height:1}
+
+.crease-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.crease-card{
+  position:relative;
+  background:linear-gradient(155deg,#121d33,#0a101d);
+  border:1px solid rgba(130,175,245,.2);border-radius:16px;padding:12px 13px;
+}
+.crease-card.active{
+  border-color:rgba(0,229,155,.7);
+  box-shadow:0 8px 24px rgba(0,229,155,.14);
+}
+.crease-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.crease-role{font-size:10px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:#9db0cc}
+.crease-pill{font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(0,229,155,.16);color:#5bffc8;border:1px solid rgba(0,229,155,.4)}
+.crease-pill.dim{background:rgba(130,175,245,.12);color:#b7c8e2;border-color:rgba(130,175,245,.28)}
+.crease-name{font-size:16px;font-weight:800;color:#fff;line-height:1.2;margin-bottom:2px}
+.crease-sub{font-size:12px;color:#9db0cc;margin-bottom:8px}
+.crease-select{padding:8px 10px;font-size:12px;border-radius:10px;background:#070c16}
+
+.bowler-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:12px;padding:11px 13px;border-radius:14px;
+  background:linear-gradient(90deg,rgba(58,134,255,.14),rgba(13,20,36,.92));
+  border:1px solid rgba(58,134,255,.32);
+}
+.bowler-btn{
+  min-height:38px;padding:8px 12px;border-radius:11px;font-size:12px;
+  background:linear-gradient(135deg,#2563eb,#1d4ed8);border:0;color:#fff;white-space:nowrap;
+}
+
+.ctrl-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.ctrl-btn{
+  min-height:44px;padding:9px 8px;border-radius:12px;font-size:12px;font-weight:800;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  background:linear-gradient(180deg,#182338,#0f1626);border:1px solid rgba(130,175,245,.24);
+}
+.ctrl-btn.accent{border-color:rgba(0,229,155,.45);color:#8effd8}
+.ctrl-btn.danger{background:linear-gradient(180deg,rgba(255,59,92,.28),rgba(86,16,30,.92));border-color:rgba(255,59,92,.6);color:#ffdbe2}
+@media(max-width:560px){
+  .crease-grid{grid-template-columns:1fr}
+  .ctrl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bowler-bar{flex-direction:column;align-items:stretch}
+}
+
+.mini-board{
+  background:linear-gradient(165deg,rgba(18,28,49,.95),rgba(9,14,26,.98));
+  border:1px solid var(--line);border-radius:18px;padding:10px 14px;margin:12px 0;
+  box-shadow:0 14px 32px rgba(0,0,0,.45);
+}
+.mini-table{width:100%;border-collapse:collapse;font-size:14px}
+.mini-table th{
+  font-size:12px;font-weight:700;text-transform:none;letter-spacing:0;
+  color:#9db0cc;padding:8px 6px;border-bottom:1px solid rgba(130,175,245,.16);
+}
+.mini-table th:not(:first-child),.mini-table td:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+.mini-table td{padding:9px 6px;border-bottom:1px solid rgba(130,175,245,.1);font-weight:700}
+.mini-table tr.bowler-hdr th{padding-top:12px;color:#9db0cc}
+.mini-table tr.bowler-row td{border-bottom:0;padding-bottom:10px}
+.bat-active{color:#00e59b}
+.bowl-active{color:#38d9c0}
+.mini-over{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  background:linear-gradient(165deg,rgba(18,28,49,.95),rgba(9,14,26,.98));
+  border:1px solid var(--line);border-radius:16px;padding:10px 14px;margin:10px 0 12px;
+}
+.mini-over-lbl{font-weight:800;font-size:14px;color:#e7f0ff;margin-right:2px}
+.mini-ball{
+  width:32px;height:32px;border-radius:999px;display:inline-grid;place-items:center;
+  font-size:13px;font-weight:800;background:#0b1324;border:1px solid rgba(130,175,245,.32);color:#e7f0ff;
+}
+.mini-ball.b4,.mini-ball.b6{border-color:#00e59b;color:#00e59b;background:rgba(0,229,155,.12)}
+.mini-ball.bw{border-color:#ff3b5c;color:#ff8ea3;background:rgba(255,59,92,.18)}
+.mini-ball.be{border-color:#ffb703;color:#ffd666;background:rgba(255,183,3,.14)}
+.mini-ctrl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.mini-ctrl-row select{max-width:170px;padding:8px 10px;font-size:12px;border-radius:10px}
+
+.coin-wrap{display:flex;flex-direction:column;align-items:center;gap:12px;margin:14px 0}
+.coin{
+  width:108px;height:108px;border-radius:999px;
+  display:grid;place-items:center;text-align:center;
+  font-family:'Teko',sans-serif;font-size:28px;font-weight:700;letter-spacing:1.5px;
+  color:#2b1900;
+  background:radial-gradient(circle at 30% 30%,#fff3b0,#ffb703 55%,#b87400 100%);
+  border:4px solid rgba(255,235,160,.85);
+  box-shadow:0 12px 30px rgba(255,183,3,.35),inset 0 2px 6px rgba(255,255,255,.65);
+  transition:transform .6s cubic-bezier(.2,.8,.2,1);
+}
+.coin.flipping{animation:coinFlip .65s ease-in-out infinite}
+@keyframes coinFlip{
+  0%{transform:rotateY(0deg) scale(1)}
+  50%{transform:rotateY(540deg) scale(1.08)}
+  100%{transform:rotateY(1080deg) scale(1)}
+}
+.step-pills{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+.step-pill{font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px;background:rgba(130,175,245,.12);color:#9db0cc;border:1px solid rgba(130,175,245,.22)}
+.step-pill.active{background:rgba(0,229,155,.18);color:#5bffc8;border-color:rgba(0,229,155,.5)}
+
+
+.perm-back-btn{
+  position:fixed;left:12px;bottom:72px;z-index:95;pointer-events:auto;
+  min-height:36px;padding:6px 12px;border-radius:999px;
+  background:rgba(15,23,42,.92);color:#f8fafc;
+  border:1px solid rgba(0,229,155,.55);
+  box-shadow:0 8px 22px rgba(0,0,0,.5);
+  font-size:12px;font-weight:800;backdrop-filter:blur(8px);
+}
+body.on-home .perm-back-btn{display:none!important}
+.perm-back-btn:active{transform:scale(.95)}
+
+
+.toast{
+  position:fixed;left:50%;bottom:124px;transform:translateX(-50%);z-index:120;
+  background:#0f172a;color:#e2e8f0;border:1px solid rgba(0,229,155,.55);
+  padding:9px 16px;border-radius:999px;font-size:13px;font-weight:700;
+  box-shadow:0 12px 30px rgba(0,0,0,.6);pointer-events:none;
+}
+
+
+.fx-overlay{
+  position:fixed;inset:0;z-index:40;pointer-events:none;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.fx-banner{
+  position:relative;padding:18px 34px;border-radius:24px;
+  font-family:'Teko',sans-serif;font-weight:700;letter-spacing:3px;
+  text-transform:uppercase;text-align:center;
+  animation:fxPop .95s cubic-bezier(.16,1,.3,1) forwards;
+  box-shadow:0 24px 70px rgba(0,0,0,.65);
+}
+.fx-banner.fx-6{
+  font-size:74px;line-height:.95;color:#fff;
+  background:radial-gradient(circle at 50% 20%,rgba(255,214,102,.45),transparent 65%),linear-gradient(135deg,#00e59b,#2563eb 55%,#7b2cbf);
+  border:3px solid #ffd666;
+  text-shadow:0 0 28px rgba(255,214,102,.85),0 6px 18px rgba(0,0,0,.6);
+}
+.fx-banner.fx-4{
+  font-size:60px;line-height:.95;color:#041b12;
+  background:linear-gradient(135deg,#00e59b,#38d9c0);
+  border:3px solid #d1fae5;
+  text-shadow:0 2px 10px rgba(255,255,255,.55);
+}
+.fx-banner.fx-w{
+  font-size:58px;line-height:.95;color:#fff;
+  background:linear-gradient(135deg,#ff3b5c,#9f1239);
+  border:3px solid #fecdd3;
+}
+.fx-banner.fx-50{
+  font-size:58px;line-height:.95;color:#1f1200;
+  background:radial-gradient(circle at 50% 20%,rgba(255,255,255,.55),transparent 65%),linear-gradient(135deg,#ffb703,#fb923c,#fde047);
+  border:3px solid #fef08a;
+  text-shadow:0 2px 14px rgba(255,255,255,.75);
+}
+.fx-banner.fx-100{
+  font-size:66px;line-height:.95;color:#fff;
+  background:radial-gradient(circle at 50% 20%,rgba(255,214,102,.65),transparent 65%),linear-gradient(135deg,#f59e0b,#ec4899 52%,#6366f1);
+  border:3px solid #fde68a;
+  text-shadow:0 0 32px rgba(255,214,102,.95);
+}
+.fx-banner.fx-win{
+  font-size:62px;line-height:.95;color:#fff;
+  background:radial-gradient(circle at 50% 20%,rgba(0,229,155,.5),transparent 65%),linear-gradient(135deg,#16a34a,#0ea5e9 55%,#7c3aed);
+  border:3px solid #bbf7d0;
+  text-shadow:0 0 30px rgba(0,229,155,.9);
+}
+.fx-cracker{
+  position:absolute;width:6px;height:26px;border-radius:999px;
+  animation:crackerShoot 1.35s cubic-bezier(.14,.84,.28,1) forwards;
+}
+@keyframes crackerShoot{
+  0%{opacity:1;transform:translate(0,0) scale(1) rotate(var(--rot,0deg))}
+  65%{opacity:1;transform:translate(var(--tx),var(--ty)) scale(1.25) rotate(var(--rot,0deg))}
+  100%{opacity:0;transform:translate(calc(var(--tx) * 1.2),calc(var(--ty) * 1.2 + 36px)) scale(.15) rotate(var(--rot,0deg))}
+}
+.fx-sub{font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;letter-spacing:1.2px;font-weight:800;margin-top:4px;opacity:.92}
+.fx-spark{
+  position:absolute;width:10px;height:10px;border-radius:999px;
+  animation:fxBurst .9s ease-out forwards;
+}
+@keyframes fxPop{
+  0%{opacity:0;transform:scale(.35) rotate(-8deg)}
+  25%{opacity:1;transform:scale(1.12) rotate(2deg)}
+  75%{opacity:1;transform:scale(1) rotate(0deg)}
+  100%{opacity:0;transform:scale(1.18) translateY(-26px)}
+}
+@keyframes fxBurst{
+  0%{opacity:1;transform:translate(0,0) scale(1)}
+  100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.2)}
+}
+.score-pulse{animation:scorePulse .48s ease-out}
+@keyframes scorePulse{
+  0%{transform:scale(1)}
+  40%{transform:scale(1.14);color:#5bffc8}
+  100%{transform:scale(1)}
+}
+.mini-chip{
+  position:fixed;left:50%;bottom:132px;transform:translateX(-50%);z-index:130;
+  pointer-events:none;padding:7px 15px;border-radius:999px;
+  background:rgba(15,23,42,.92);border:1px solid rgba(130,175,245,.45);
+  color:#e2e8f0;font-size:13px;font-weight:800;
+  animation:chipUp .75s ease-out forwards;
+}
+@keyframes chipUp{
+  0%{opacity:0;transform:translate(-50%,10px) scale(.92)}
+  20%{opacity:1;transform:translate(-50%,0) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-18px) scale(.98)}
+}
+
+
+.pp-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:800;letter-spacing:.8px;padding:3px 9px;border-radius:999px;background:rgba(255,183,3,.2);color:#ffd666;border:1px solid rgba(255,183,3,.55);margin-left:6px;text-transform:uppercase}
+.rrr-wrap{margin-top:10px;background:rgba(8,14,28,.8);border:1px solid rgba(130,175,245,.22);border-radius:12px;padding:8px 10px}
+.rrr-top{display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:#cbd5e1;margin-bottom:5px}
+.rrr-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}
+.rrr-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#00e59b,#3a86ff);transition:width .35s ease}
+.partner-strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;font-size:11px;font-weight:700;color:#cbd5e1}
+.partner-chip{padding:4px 9px;border-radius:999px;background:rgba(58,134,255,.14);border:1px solid rgba(58,134,255,.35);color:#bae6fd}
+.broadcast-card{background:radial-gradient(circle at 80% 15%,rgba(0,229,155,.28),transparent 45%),linear-gradient(145deg,#0f172a,#020617);border:2px solid rgba(0,229,155,.65);border-radius:18px;padding:18px;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,.7)}
+.bc-hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:8px;margin-bottom:10px}
+.bc-title{font-family:'Teko',sans-serif;font-size:28px;letter-spacing:1.2px;line-height:1;color:#fff}
+.bc-res{font-size:13px;font-weight:800;color:#5bffc8;margin:4px 0 10px}
+.bc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.bc-box{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px}
+.bc-potm{margin-top:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(255,183,3,.22),rgba(255,183,3,.08));border:1px solid rgba(255,183,3,.65);color:#fef08a;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:space-between;gap:10px;box-shadow:0 8px 22px rgba(255,183,3,.14)}
+.bc-potm-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1.1px;color:#fcd34d;display:block}
+.bc-potm-val{font-family:'Teko',sans-serif;font-size:24px;letter-spacing:.8px;line-height:1.05;color:#fff}
+.bc-potm-chip{padding:4px 10px;border-radius:999px;background:rgba(255,183,3,.2);border:1px solid rgba(255,183,3,.55);color:#fde68a;font-size:11px;white-space:nowrap}
+.sheet-potm-box{margin:8px 0 12px;padding:10px 13px;border-radius:12px;background:linear-gradient(90deg,rgba(255,183,3,.18),rgba(0,229,155,.1));border:1px solid rgba(255,183,3,.55);color:#fef08a;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.career-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.career-stat{background:rgba(255,255,255,.04);border:1px solid rgba(130,175,245,.18);border-radius:10px;padding:6px;text-align:center}
+.career-stat b{display:block;font-size:13px;color:#5bffc8}
+.career-stat span{font-size:10px;color:#9db0cc}
+.tl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border-bottom:1px solid rgba(130,175,245,.14);font-size:12px}
+
+
+.hist-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.hist-tools input{flex:1;min-width:180px}
+.storage-wrap{margin-top:10px;background:rgba(8,14,28,.8);border:1px solid rgba(130,175,245,.22);border-radius:12px;padding:10px 12px}
+.storage-bar{height:8px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:6px}
+.storage-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#00e59b,#ffb703);transition:width .3s ease}
+.spell-note{margin-top:6px;font-size:11px;color:#cbd5e1;background:rgba(255,255,255,.04);border-radius:8px;padding:5px 8px}
+
+
+@media print{
+  header, nav, .perm-back-btn, .toast, #fxOverlay, .ballgrid, .actions { display:none !important; }
+  body { background:#fff !important; color:#000 !important; }
+  .card, .modalbox, .broadcast-card { background:#fff !important; color:#000 !important; border:1px solid #333 !important; box-shadow:none !important; }
+}
+
+
+#home.dash-wrap{
+  position:relative;
+  background:
+    radial-gradient(ellipse 90% 42% at 50% 0%, rgba(0,229,155,.22), transparent 62%),
+    radial-gradient(circle at 85% 22%, rgba(58,134,255,.20), transparent 52%),
+    linear-gradient(180deg, rgba(6,13,26,.82) 0%, rgba(5,10,20,.90) 55%, rgba(4,7,14,.96) 100%),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 1px, transparent 1px 44px),
+    linear-gradient(180deg, #0b1c2c 0%, #071918 58%, #050d14 100%);
+  border-radius:24px;
+  border:1px solid rgba(0,229,155,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+</style>
+</head>
+<body>
+<header class="app-header" style="background:linear-gradient(90deg,#15803d,#166534);border-bottom:1px solid rgba(255,255,255,.16)">
+  <div class="app-title" style="min-width:0">
+    <button type="button" id="hdrBackBtn" onclick="goBack()" style="min-height:32px;padding:4px 9px;border-radius:8px;background:rgba(0,0,0,.22);border:0;color:#fff;font-size:14px">←</button>
+    <span id="appHeaderTitle" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">🏏 GullyPulse</span>
+  </div>
+  <div class="hdr-actions" style="flex-shrink:0">
+    <button type="button" onclick="openAnalysisModal()" title="Analysis" style="min-height:32px;padding:4px 9px;border-radius:8px;background:rgba(0,0,0,.22);border:0;color:#fff;font-size:13px">📈</button>
+    <button type="button" onclick="openScorecardModal()" title="Scorecard" style="min-height:32px;padding:4px 10px;border-radius:999px;background:#fff;border:0;color:#14532d;font-size:11px;font-weight:800">1:3</button>
+    <button class="icon-btn" type="button" onclick="showTab('players')" title="Players">👤</button>
+  </div>
+</header>
+<main class="wrap">
+  <section id="home" class="dash-wrap">
+    <div class="home-hero">
+      <div>
+        <div class="home-hero-kicker">Offline Broadcast Scorer</div>
+        <h1 class="home-hero-title">Gully<span>Pulse</span></h1>
+        <div class="home-hero-sub">Fast ball-by-ball • POTM cards • Official sheets</div>
+      <div class="home-hero-sub" style="margin-top:6px;color:#93c5fd;font-weight:700">App created by Omkar R Bomble</div>
+      </div>
+      <button class="primary home-hero-btn" type="button" onclick="showSetup()">+ New Match</button>
+    </div>
+
+    <div class="tile-grid">
+      <button class="dash-tile" type="button" onclick="showSetup()">
+        <div class="tile-badge tb-green">🏏</div>
+        <h3>New Match</h3>
+        <p>Coin toss, rosters &amp; live scoring</p>
+      </button>
+      <button class="dash-tile" type="button" onclick="showTab('tournaments')">
+        <div class="tile-badge tb-gold">🏆</div>
+        <h3>Tournaments</h3>
+        <p>Points table &amp; NRR standings</p>
+      </button>
+      <button class="dash-tile wide" type="button" onclick="showTab('players')">
+        <div class="tile-badge tb-teal">👤</div>
+        <h3>My Players</h3>
+        <p>Career stats, spell notes &amp; central squad pool</p>
+      </button>
+    </div>
+
+    <div id="resumeMatchBox" class="recent-card hidden" style="margin-top:14px;border-color:rgba(0,229,155,.45)"></div>
+
+    <div class="recent-head">
+      <h2>Recent Matches</h2>
+      <button class="link-btn" type="button" onclick="showHistory()">View all →</button>
+    </div>
+    <div id="recentMatchesBox" class="recent-card"></div>
+  </section>
+
+  <section id="teams" class="hidden dash-wrap">
+    <div class="card">
+      <div class="row" style="padding-top:0"><h2 style="margin:0">Teams &amp; Rosters</h2><button type="button" onclick="goBack()">← Back</button></div>
+      <div class="grid">
+        <input id="newTeamInput" placeholder="Team name (e.g. Royal Challengers)">
+        <button class="primary" type="button" onclick="addTeam()">+ Add Team</button>
+      </div>
+      <div id="teamsList" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section id="players" class="hidden dash-wrap">
+    <div class="card">
+      <div class="row" style="padding-top:0"><h2 style="margin:0">My Players</h2><button type="button" onclick="goBack()">← Back</button></div>
+      <div class="grid">
+        <input id="newPlayerInput" placeholder="Player name (e.g. Virat Kohli)">
+        <button class="primary" type="button" onclick="addPlayer()">+ Add Player</button>
+      </div>
+      <div id="playersList" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <section id="tournaments" class="hidden dash-wrap">
+    <div class="card">
+      <div class="row" style="padding-top:0"><h2 style="margin:0">Tournaments &amp; Tables</h2><button type="button" onclick="goBack()">← Back</button></div>
+      <p class="muted small">Auto-calculated points table from saved matches (W/L/T, Pts, NRR).</p>
+      <div id="pointsTableBox"></div>
+      <div class="actions"><button class="primary" type="button" onclick="showSetup()">+ Start Series Match</button></div>
+    </div>
+  </section>
+
+  <section id="settings" class="hidden dash-wrap">
+    <div class="card">
+      <div class="row" style="padding-top:0"><h2 style="margin:0">Settings</h2><button type="button" onclick="goBack()">← Back</button></div>
+      <div class="row"><span>Default Overs</span><button type="button" class="pill" onclick="showSetup()">Custom per match</button></div>
+      <div class="row"><span>Over-End Bowler Gate</span><button type="button" class="pill" onclick="showSettingsInfo('Over-end bowler modal is always enabled so consecutive overs are blocked.')">Mandatory Modal</button></div>
+      <div class="row"><span>Bowler Over Limit</span><button type="button" class="pill" id="settingsBowlerLimit" onclick="editBowlerLimit()">Max 4 ov/bowler</button></div>
+      <div class="row"><span>Super Over on Tie</span><button type="button" class="pill" id="settingsSuperOverBtn" onclick="toggleSuperOverSetting()">ON</button></div>
+      <div class="row"><span>Sound &amp; Haptic FX</span><button type="button" class="pill" id="settingsFxBtn" onclick="toggleFxSetting()">ON</button></div>
+      <div class="row"><span>Feedback</span><div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="pill" id="settingsFeedbackBtn" onclick="openFeedbackModal()">Send Feedback</button><button type="button" class="pill" onclick="openFeedbackHistoryModal()">Saved</button></div></div>
+      <div class="actions">
+        <button type="button" onclick="exportBackupJSON()">Export Report</button>
+        <button type="button" onclick="triggerImportBackup()">Import Backup</button>
+        <button class="warn" type="button" onclick="clearHistory()">Clear Match History</button>
+      </div>
+      <input type="file" id="backupFileInput" accept="application/json" class="hidden" onchange="importBackupJSON(event)">
+      <div id="storageUsageBox" class="storage-wrap"></div>
+      <div class="notice hidden" id="settingsFeedback"></div>
+    </div>
+  </section>
+
+  <section id="setup" class="hidden">
+    <div class="card">
+      <div class="step-pills">
+        <span class="step-pill active" id="stepPill1">1. Teams</span>
+        <span class="step-pill" id="stepPill2">2. Coin Toss</span>
+        <span class="step-pill" id="stepPill3">3. Openers</span>
+      </div>
+
+      <div id="setupStep1">
+        <h2>Select Teams</h2>
+        <div class="grid">
+          <div><label>Team A</label><input id="teamA" value="Mumbai Indians"></div>
+          <div><label>Team B</label><input id="teamB" value="Chennai Super Kings"></div>
+        </div>
+        <label>Overs per innings</label>
+        <input id="overs" type="number" min="1" value="20">
+        <label>Max overs per bowler (limit)</label>
+        <input id="maxBowlerOvers" type="number" min="1" value="4">
+        <div class="actions">
+          <button class="primary" type="button" onclick="goSetupStep(2)">Next: Coin Toss →</button>
+          <button type="button" onclick="goHome()">Cancel</button>
+        </div>
+      </div>
+
+      <div id="setupStep2" class="hidden">
+        <h2>Coin Toss</h2>
+        <p class="small muted" id="tossTeamsLabel">Mumbai Indians vs Chennai Super Kings</p>
+        <div class="coin-wrap">
+          <div class="coin" id="tossCoin">?</div>
+          <button class="primary" type="button" id="flipCoinBtn" onclick="flipTossCoin()">Flip Coin</button>
+        </div>
+        <div class="notice hidden" id="tossResultBox"></div>
+        <div class="grid hidden" id="tossControls" style="margin-top:10px">
+          <div><label>Toss winner</label><select id="toss"><option value="A">Mumbai Indians</option><option value="B">Chennai Super Kings</option></select></div>
+          <div><label>Toss decision</label><select id="decision"><option value="bat">Bat</option><option value="bowl">Bowl</option></select></div>
+        </div>
+        <div class="actions">
+          <button type="button" onclick="goSetupStep(1)">← Back</button>
+          <button class="primary" type="button" id="nextToOpenersBtn" onclick="goSetupStep(3)" disabled>Next: Batters &amp; Bowler →</button>
+        </div>
+      </div>
+
+      <div id="setupStep3" class="hidden">
+        <h2>Opening Batters &amp; Bowler</h2>
+        <div class="notice" id="tossSummaryLine" style="margin-top:0">Toss summary</div>
+        <h3>Opening batters</h3>
+        <div class="grid">
+          <div><label>Striker</label><input id="bat1" value="Rohit Sharma"></div>
+          <div><label>Non-striker</label><input id="bat2" value="Suryakumar Yadav"></div>
+        </div>
+        <h3>Opening bowler (for 1st innings)</h3>
+        <div><label>Bowler name</label><input id="bowl1" value="Deepak Chahar"></div>
+        <div class="actions" style="margin-top:6px"><button type="button" onclick="autoFillFromRosters()">Auto-Fill from Rosters</button></div>
+        <div class="actions">
+          <button type="button" onclick="goSetupStep(2)">← Back</button>
+          <button class="primary" type="button" onclick="createMatch()">Start Match</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="live" class="hidden">
+    <div class="card">
+      <div class="scoreline">
+        <div>
+          <div class="muted" id="inningsLabel">1st Innings</div>
+          <div class="score" id="score">0/0</div>
+          <div class="muted" id="oversLine">0.0 overs • CRR 0.00</div>
+        </div>
+        <div style="text-align:right">
+          <div class="pill" id="battingTeam">Team</div>
+          <div class="muted small" id="targetLine" style="margin-top:6px"></div>
+        <div id="powerplayBadgeBox" style="margin-top:4px"></div>
+        </div>
+      </div>
+
+      <div class="small muted" id="currentPlayers" style="margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(130,175,245,.18);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Striker: - • Non-striker: - • Bowler: -</div>
+      <div id="rrrBarBox" class="hidden"></div>
+      <div class="partner-strip" id="partnershipBox"></div>
+      <div class="overstrip" id="thisOverStrip"><span class="small muted">This Over:</span></div>
+      <div class="alertwarn hidden" id="bowlerGate">Over complete. Select the next bowler before bowling the next ball.</div>
+    </div>
+
+    <div class="card">
+      <h2>Ball Scoring</h2>
+      <div class="ballgrid">
+        <button class="scorebtn" type="button" onclick="runs(0)">0</button>
+        <button class="scorebtn" type="button" onclick="runs(1)">1</button>
+        <button class="scorebtn" type="button" onclick="runs(2)">2</button>
+        <button class="scorebtn" type="button" onclick="runs(3)">3</button>
+        <button class="scorebtn boundary" type="button" onclick="runs(4)">4</button>
+        <button class="scorebtn boundary" type="button" onclick="runs(6)">6</button>
+        <button class="scorebtn extra" type="button" onclick="extra('Wide')">Wide</button>
+        <button class="scorebtn extra" type="button" onclick="extra('No Ball')">No Ball</button>
+        <button class="scorebtn extra" type="button" onclick="extra('Bye')">Bye</button>
+        <button class="scorebtn extra" type="button" onclick="extra('Leg Bye')">Leg Bye</button>
+        <button class="scorebtn warn" type="button" onclick="openWicket()">WICKET</button>
+        <button type="button" onclick="undo()">UNDO</button>
+      </div>
+    </div>
+
+    <div class="mini-board" id="creaseMiniBoard"></div>
+
+    <div class="mini-over" id="liveOverStrip">
+      <span class="mini-over-lbl">This over:</span>
+      <span class="muted small">-</span>
+    </div>
+
+    <div class="card">
+      <h2>Match Controls</h2>
+      <div class="actions">
+        <button type="button" onclick="openBowlerModal(false)">Change Bowler</button>
+        <button type="button" onclick="swap()">Swap</button>
+        <button type="button" onclick="addBatter()">Add Batter</button>
+        <button type="button" onclick="chooseNextBatter()">Incoming</button>
+        <button type="button" onclick="retireBatter()">Retire</button>
+        <button type="button" onclick="toggleFreeHit()">Free Hit</button>
+        <button type="button" onclick="openTimelineModal()">Timeline</button>
+        <button type="button" onclick="openBroadcastCardModal()">Result Card</button>
+        <button type="button" onclick="copyWhatsAppSummary()">Copy WA</button>
+        <button type="button" onclick="exportScorecardTxt()">Export Sheet</button>
+        <button type="button" onclick="window.print()">Print</button>
+        <button type="button" onclick="endInnings()">End Innings</button>
+        <button class="warn" type="button" onclick="allOut()">All Out</button>
+      </div>
+      <div class="hidden">
+        <select id="strikerSelect"></select>
+        <select id="nonSelect"></select>
+        <span id="strikerName"></span><span id="strikerStats"></span>
+        <span id="nonName"></span><span id="nonStats"></span>
+        <span id="currentBowlerDisplay"></span>
+      </div>
+    </div>
+
+
+    <div class="hidden">
+      <div id="battingCard"></div>
+      <div id="bowlingCard"></div>
+    </div>
+  </section>
+
+  <section id="history" class="hidden">
+    <div class="card">
+      <h2>Match History</h2>
+      <div class="hist-tools"><input id="historySearchInput" placeholder="Search team or result..." oninput="renderHistoryList()"></div>
+      <div id="historyList"></div>
+      <div class="actions"><button type="button" onclick="goHome()">Back</button></div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" id="bottomNav">
+  <button class="nav-btn active" data-nav="home" type="button" onclick="showTab('home')"><span class="nav-ico">🏠</span><span>Home</span></button>
+  <button class="nav-btn" data-nav="teams" type="button" onclick="showTab('teams')"><span class="nav-ico">👥</span><span>Squads</span></button>
+  <button class="nav-btn" data-nav="history" type="button" onclick="showHistory()"><span class="nav-ico">📋</span><span>Scorebook</span></button>
+  <button class="nav-btn" data-nav="settings" type="button" onclick="showTab('settings')"><span class="nav-ico">⚙️</span><span>More</span></button>
+</nav>
+
+
+<div id="toast" class="toast hidden"></div>
+<div id="fxOverlay" class="fx-overlay hidden"></div>
+<div id="modal" class="modal hidden" onclick="if(event.target===this&&!modalLocked)closeModal()">
+  <div class="modalbox" id="modalContent"></div>
+</div>
+
+<script>
+let match = null, undoStack = [], modalLocked = false, navHistory = ['home'], isHistoryNav = false;
+const $ = id => document.getElementById(id);
+
+
+function setNav(active){
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.nav === active));
+}
+function recordNav(id){
+  if(isHistoryNav) return;
+  const last = navHistory[navHistory.length - 1];
+  if(last !== id) navHistory.push(id);
+}
+function showTab(id){
+  closeModal();
+  recordNav(id);
+  ['home','setup','live','history','teams','players','tournaments','settings'].forEach(x => {
+    const el = $(x);
+    if(el) el.classList.toggle('hidden', x !== id);
+  });
+  if($('appHeaderTitle')) $('appHeaderTitle').textContent = (id === 'live' && match) ? `${match.teams.A} v/s ${match.teams.B}` : '🏏 GullyPulse';
+  if(id === 'home'){ renderResumeMatchBox(); if($('recentMatchesBox')) renderRecentMatches(); }
+const savedLimit = Number(localStorage.getItem('boundaryDefaultBowlerLimit') || 4);
+if($('maxBowlerOvers') && savedLimit >= 1) $('maxBowlerOvers').value = String(savedLimit);
+if($('settingsBowlerLimit')) $('settingsBowlerLimit').textContent = `Max ${savedLimit} ov/bowler`;
+const soPref = localStorage.getItem('boundarySuperOverOnTie') !== 'false';
+if($('settingsSuperOverBtn')) $('settingsSuperOverBtn').textContent = soPref ? 'ON' : 'OFF';
+const fxPref = localStorage.getItem('boundaryFxEnabled') === 'true';
+if($('settingsFxBtn')) $('settingsFxBtn').textContent = fxPref ? 'ON' : 'OFF';
+
+  if(id === 'teams') renderTeams();
+  if(id === 'tournaments') renderPointsTable();
+  if(id === 'players') renderPlayers();
+  if(id === 'settings') renderStorageUsage();
+  document.body.classList.toggle('on-home', id === 'home');
+  setNav(id === 'history' ? 'history' : (['teams','settings','home'].includes(id) ? id : 'home'));
+}
+function openHistoryMatch(idx){
+  let h = [];
+  try{ h = JSON.parse(localStorage.getItem('boundaryHistory') || '[]'); }catch(e){ h = []; }
+  const item = h[idx];
+  if(!item){ showToast('Match data sapadla nahi.'); return; }
+  if(item.sheetData && Array.isArray(item.sheetData.inningsData) && item.sheetData.inningsData.length){
+    openOfficialScoresheetModal(item.result || item.sheetData.result || 'Match Saved', item.sheetData);
+    return;
+  }
+  const parts = String(item.teams || 'Team A vs Team B').split(' vs ');
+  const fallbackMatch = {
+    teams: {A: (parts[0]||'Team A').trim(), B: (parts[1]||'Team B').trim()},
+    overs: 20,
+    maxBowlerOvers: 4,
+    bat: 'A',
+    bowl: 'B',
+    result: item.result || 'Match Saved',
+    created: item.date || '',
+    inningsData: [{
+      batters: [],
+      bowlers: [],
+      runs: 0,
+      wickets: 0,
+      legal: 0,
+      extras: {wide:0,nb:0,bye:0,lb:0},
+      deliveries: []
+    }]
+  };
+  openOfficialScoresheetModal(item.result || 'Match Saved', fallbackMatch);
+}
+function renderHistoryRow(x, idx){
+  const hasSheet = Boolean(x.sheetData && Array.isArray(x.sheetData.inningsData) && x.sheetData.inningsData.length);
+  return `<div class="row" role="button" tabindex="0" style="cursor:pointer" onclick="openHistoryMatch(${idx})" onkeydown="if(event.key==='Enter'||event.key===' ')openHistoryMatch(${idx})">
+    <div><b>${esc(x.teams)}</b><div class="small muted">${esc(x.result||'Match saved')} • ${hasSheet ? 'Tap to view scoresheet' : 'Summary only'}</div></div>
+    <span class="pill">${esc(x.date)}</span>
+  </div>`;
+}
+function renderRecentMatches(){
+  const h = JSON.parse(localStorage.getItem('boundaryHistory') || '[]');
+  $('recentMatchesBox').innerHTML = h.length
+    ? h.slice(0,3).map((x, i) => renderHistoryRow(x, i)).join('')
+    : '<p class="muted small" style="margin:0">No recent matches yet.</p>';
+}
+function addTeam(){
+  const v = $('newTeamInput').value.trim(); if(!v) return;
+  const arr = JSON.parse(localStorage.getItem('boundaryTeams') || '["Mumbai Indians","Chennai Super Kings"]');
+  if(arr.some(t => t.toLowerCase() === v.toLowerCase())){ showToast('Team already exists.'); return; }
+  arr.unshift(v); localStorage.setItem('boundaryTeams', JSON.stringify(arr));
+  $('newTeamInput').value = ''; renderTeams(); showToast(`${v} added.`);
+}
+function deleteTeam(idx){
+  const arr = JSON.parse(localStorage.getItem('boundaryTeams') || '["Mumbai Indians","Chennai Super Kings"]');
+  const name = arr[idx]; if(!name) return;
+  if(!confirm(`Delete team "${name}"?`)) return;
+  arr.splice(idx, 1);
+  localStorage.setItem('boundaryTeams', JSON.stringify(arr));
+  const rosters = JSON.parse(localStorage.getItem('boundaryRosters') || '{}');
+  delete rosters[name];
+  localStorage.setItem('boundaryRosters', JSON.stringify(rosters));
+  renderTeams(); showToast(`${name} deleted.`);
+}
+function renderTeams(){
+  const arr = JSON.parse(localStorage.getItem('boundaryTeams') || '["Mumbai Indians","Chennai Super Kings"]');
+  const rosters = JSON.parse(localStorage.getItem('boundaryRosters') || '{}');
+  $('teamsList').innerHTML = arr.length ? arr.map((t, idx) => {
+    const cnt = (rosters[t] || []).length;
+    return `<div class="row">
+      <div><span class="name">${esc(t)}</span><div class="small muted">${cnt} players in roster</div></div>
+      <div style="display:flex;gap:6px">
+        <button type="button" class="pill" onclick="manageTeamRoster('${esc(t).replace(/'/g,"\'")}')">Roster</button>
+        <button type="button" class="warn" style="min-height:30px;padding:3px 10px;font-size:11px;border-radius:999px" onclick="deleteTeam(${idx})">Delete</button>
+      </div>
+    </div>`;
+  }).join('') : '<p class="muted small">No teams saved yet.</p>';
+}
+function addPlayerDirectToRoster(team){
+  const inp = $('rosterQuickAddInput');
+  const name = (inp?.value || '').trim();
+  if(!name) return;
+  const players = JSON.parse(localStorage.getItem('boundaryPlayers') || '["Rohit Sharma","Virat Kohli","Jasprit Bumrah"]');
+  const existing = players.find(p => p.toLowerCase() === name.toLowerCase());
+  const finalName = existing || name;
+  if(!existing){
+    players.unshift(finalName);
+    localStorage.setItem('boundaryPlayers', JSON.stringify(players));
+  }
+  const rosters = JSON.parse(localStorage.getItem('boundaryRosters') || '{}');
+  const cur = new Set(rosters[team] || []);
+  cur.add(finalName);
+  rosters[team] = Array.from(cur);
+  localStorage.setItem('boundaryRosters', JSON.stringify(rosters));
+  manageTeamRoster(team);
+  showToast(`${finalName} added to ${team}.`);
+}
+function manageTeamRoster(team){
+  const players = JSON.parse(localStorage.getItem('boundaryPlayers') || '["Rohit Sharma","Virat Kohli","Jasprit Bumrah"]');
+  const rosters = JSON.parse(localStorage.getItem('boundaryRosters') || '{}');
+  const sel = new Set(rosters[team] || []);
+  const checks = players.map(p => `<label style="display:flex;align-items:center;gap:8px;text-transform:none;color:#e7f0ff;margin:6px 0"><input type="checkbox" class="rosterChk" value="${esc(p)}" ${sel.has(p)?'checked':''} style="width:auto"><span>${esc(p)}</span></label>`).join('');
+  openModal(`
+    <h2>${esc(team)} Roster</h2>
+    <div class="grid" style="margin-bottom:8px">
+      <input id="rosterQuickAddInput" placeholder="Add new player directly">
+      <button class="primary" type="button" onclick="addPlayerDirectToRoster('${esc(team).replace(/'/g,"\'")}')">+ Add to Roster</button>
+    </div>
+    <div>${checks || '<p class="muted small">Add players in My Players first.</p>'}</div>
+    <div class="actions"><button class="primary" type="button" onclick="saveTeamRoster('${esc(team).replace(/'/g,"\'")}')">Save Roster</button><button type="button" onclick="closeModal()">← Back</button></div>
+  `);
+}
+function saveTeamRoster(team){
+  const rosters = JSON.parse(localStorage.getItem('boundaryRosters') || '{}');
+  rosters[team] = Array.from(document.querySelectorAll('.rosterChk:checked')).map(el => el.value);
+  localStorage.setItem('boundaryRosters', JSON.stringify(rosters));
+  closeModal(); renderTeams(); showToast(`${team} roster saved.`);
+}
+function addPlayer(){
+  const v = $('newPlayerInput').value.trim(); if(!v) return;
+  const arr = JSON.parse(localStorage.getItem('boundaryPlayers') || '["Rohit Sharma","Virat Kohli","Jasprit Bumrah"]');
+  if(arr.some(p => p.toLowerCase() === v.toLowerCase())){ showToast('Player already exists.'); return; }
+  arr.unshift(v); localStorage.setItem('boundaryPlayers', JSON.stringify(arr));
+  $('newPlayerInput').value = ''; renderPlayers(); showToast(`${v} added.`);
+}
+function editSpellNote(name){
+  const notes = JSON.parse(localStorage.getItem('boundarySpellNotes') || '{}');
+  const cur = notes[name] || '';
+  const val = prompt(`Bowling / practice note for ${name} (e.g. Inswing control, yorker):`, cur);
+  if(val === null) return;
+  if(val.trim()) notes[name] = val.trim(); else delete notes[name];
+  localStorage.setItem('boundarySpellNotes', JSON.stringify(notes));
+  renderPlayers(); showToast('Spell note updated.');
+}
+function getPlayerCareerStats(name){
+  const hist = JSON.parse(localStorage.getItem('boundaryHistory') || '[]');
+  const st = {m:0, r:0, b:0, outs:0, w:0, rc:0, balls:0, f4:0, f6:0};
+  const low = String(name || '').toLowerCase();
+  for(const item of hist){
+    const sd = item.sheetData;
+    if(!sd || !Array.isArray(sd.inningsData)) continue;
+    let played = false;
+    for(const innObj of sd.inningsData){
+      for(const bat of (innObj.batters || [])){
+        if(String(bat.name || '').toLowerCase() === low){
+          played = true;
+          st.r += Number(bat.r || 0);
+          st.b += Number(bat.b || 0);
+          st.f4 += Number(bat.f4 || 0);
+          st.f6 += Number(bat.f6 || 0);
+          if(bat.out) st.outs++;
+        }
+      }
+      for(const bw of (innObj.bowlers || [])){
+        if(String(bw.name || '').toLowerCase() === low){
+          played = true;
+          st.w += Number(bw.w || 0);
+          st.rc += Number(bw.r || 0);
+          st.balls += Number(bw.balls || 0);
+        }
+      }
+    }
+    if(played) st.m++;
+  }
+  const avg = st.outs ? (st.r / st.outs).toFixed(1) : (st.r > 0 ? st.r.toFixed(1) : '0.0');
+  const srVal = st.b ? ((st.r / st.b) * 100).toFixed(1) : '0.0';
+  const econVal = st.balls ? (st.rc / (st.balls / 6)).toFixed(2) : '0.00';
+  return { ...st, avg, srVal, econVal };
+}
+function deletePlayer(idx){
+  const arr = JSON.parse(localStorage.getItem('boundaryPlayers') || '["Rohit Sharma","Virat Kohli","Jasprit Bumrah"]');
+  const name = arr[idx];
+  if(!name) return;
+  if(!confirm(`Delete "${name}" from My Players?`)) return;
+  arr.splice(idx, 1);
+  localStorage.setItem('boundaryPlayers', JSON.stringify(arr));
+  renderPlayers();
+  showToast(`${name} deleted.`);
+}
+function renderPlayers(){
+  const arr = JSON.parse(localStorage.getItem('boundaryPlayers') || '["Rohit Sharma","Virat Kohli","Jasprit Bumrah"]');
+  $('playersList').innerHTML = arr.length ? arr.map((p, idx) => {
+    const c = getPlayerCareerStats(p);
+    return `<div style="padding:10px 0;border-bottom:1px solid rgba(130,175,245,.14)">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <span class="name">${esc(p)}</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span class="pill">${c.m} Matches</span>
+          <button type="button" class="warn" style="min-height:30px;padding:3px 10px;font-size:11px;border-radius:999px" onclick="deletePlayer(${idx})">Delete</button>
+        </div>
+      </div>
+      <div class="career-grid">
+        <div class="career-stat"><b>${c.r}</b><span>Runs (Avg ${c.avg})</span></div>
+        <div class="career-stat"><b>${c.srVal}</b><span>Strike Rate</span></div>
+        <div class="career-stat"><b>${c.w}</b><span>Wickets</span></div>
+        <div class="career-stat"><b>${c.econVal}</b><span>Economy</span></div>
+      </div>
+      ${(function(){const sn = (JSON.parse(localStorage.getItem('boundarySpellNotes')||'{}'))[p]; return sn ? `<div class="spell-note">🎯 ${esc(sn)}</div>` : '';})()}
+      <div style="margin-top:6px"><button type="button" class="pill" style="min-height:26px;padding:2px 9px;font-size:11px" onclick="editSpellNote('${esc(p).replace(/'/g,"\'")}')">Spell Note</button></div>
+    </div>`;
+  }).join('') : '<p class="muted small">No players saved yet.</p>';
+}
+
+
+
+let freeHitActive = false;
+function showToast(msg){
+  const t = $('toast');
+  if(!t) return;
+  t.textContent = msg;
+  t.classList.remove('hidden');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2200);
+}
+function toggleFreeHit(){
+  freeHitActive = !freeHitActive;
+  showToast(freeHitActive ? 'Free Hit ON (next ball wicket is not out)' : 'Free Hit OFF');
+}
+function openFeedbackHistoryModal(){
+  const arr = JSON.parse(localStorage.getItem('boundaryFeedback') || '[]');
+  const rows = arr.length
+    ? arr.map((item, idx) => `<div class="row"><div><b>${esc(item.rating)}</b> — ${esc(item.note)}<div class="small muted">${esc(item.date)}</div></div><button type="button" class="warn" onclick="deleteFeedback(${idx})">Delete</button></div>`).join('')
+    : '<p class="muted small">No saved feedback yet.</p>';
+  openModal(`
+    <h2>Saved Feedback (${arr.length})</h2>
+    <div>${rows}</div>
+    <div class="actions"><button type="button" onclick="closeModal()">← Back</button></div>
+  `);
+}
+function deleteFeedback(idx){
+  const arr = JSON.parse(localStorage.getItem('boundaryFeedback') || '[]');
+  arr.splice(idx, 1);
+  localStorage.setItem('boundaryFeedback', JSON.stringify(arr));
+  openFeedbackHistoryModal();
+  showToast('Feedback deleted.');
+}
+function exportBackupJSON(){
+  const history = JSON.parse(localStorage.getItem('boundaryHistory') || '[]');
+  const teams = JSON.parse(localStorage.getItem('boundaryTeams') || '[]');
+  const players = JSON.parse(localStorage.getItem('boundaryPlayers') || '[]');
+  const rosters = JSON.parse(localStorage.getItem('boundaryRosters') || '{}');
+  const feedback = JSON.parse(localStorage.getItem('boundaryFeedback') || '[]');
+  const limit = Number(localStorage.getItem('boundaryDefaultBowlerLimit') || 4);
+
+  const lines = [
+    '====================================================================',
+    '                  BOUNDARY SCORER - OFFICIAL ARCHIVE REPORT',
+    '====================================================================',
+    `Generated On  : ${new Date().toLocaleString('en-IN')}`,
+    `Bowler Limit  : Max ${limit} overs per bowler`,
+    `Matches       : ${history.length}  |  Teams: ${teams.length}  |  Players: ${players.length}  |  Feedback: ${feedback.length}`,
+    '--------------------------------------------------------------------',
+    '1. OFFICIAL MATCH HISTORY',
+    '--------------------------------------------------------------------',
+    ...(history.length
+      ? history.map((m, i) => `${String(i + 1).padStart(2,'0')}. ${(m.teams || '-').padEnd(36)} | ${(m.result || 'Saved').padEnd(28)} | ${m.date || '-'}`)
+      : ['No matches recorded.']),
+    '',
+    '--------------------------------------------------------------------',
+    '2. REGISTERED TEAMS & ROSTERS',
+    '--------------------------------------------------------------------',
+    ...(teams.length
+      ? teams.map((t, i) => {
+          const list = Array.isArray(rosters[t]) && rosters[t].length ? rosters[t].join(', ') : 'Roster not assigned';
+          return `${String(i + 1).padStart(2,'0')}. ${t} — ${list}`;
+        })
+      : ['No custom teams saved.']),
+    '',
+    '--------------------------------------------------------------------',
+    '3. PLAYER DATABASE',
+    '--------------------------------------------------------------------',
+    ...(players.length ? players.map((p, i) => `${String(i + 1).padStart(2,'0')}. ${p}`) : ['No custom players saved.']),
+    '',
+    '--------------------------------------------------------------------',
+    '4. FEEDBACK LOG',
+    '--------------------------------------------------------------------',
+    ...(feedback.length
+      ? feedback.map((f, i) => `${String(i + 1).padStart(2,'0')}. [${f.rating || '-'}] ${f.note || '-'} (${f.date || '-'})`)
+      : ['No feedback saved.']),
+    '===================================================================='
+  ];
+
+  const blob = new Blob([lines.join('\n')], {type:'text/plain;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'gullypulse-report.txt';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Proper report (.txt) downloaded.');
+}
+function triggerImportBackup(){ $('backupFileInput')?.click(); }
+function importBackupJSON(ev){
+  const file = ev.target.files?.[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const d = JSON.parse(String(reader.result || '{}'));
+      if(Array.isArray(d.history)) localStorage.setItem('boundaryHistory', JSON.stringify(d.history));
+      if(Array.isArray(d.teams)) localStorage.setItem('boundaryTeams', JSON.stringify(d.teams));
+      if(Array.isArray(d.players)) localStorage.setItem('boundaryPlayers', JSON.stringify(d.players));
+      if(d.rosters && typeof d.rosters === 'object') localStorage.setItem('boundaryRosters', JSON.stringify(d.rosters));
+      if(Array.isArray(d.feedback)) localStorage.setItem('boundaryFeedback', JSON.stringify(d.feedback));
+      if(d.defaultBowlerLimit) localStorage.setItem('boundaryDefaultBowlerLimit', String(d.defaultBowlerLimit));
+      if($('recentMatchesBox')) renderRecentMatches(); renderTeams(); renderPlayers(); renderPointsTable();
+      showSettingsInfo('Backup restored successfully.');
+      showToast('Backup restored.');
+    }catch(e){ alert('Invalid backup JSON file.'); }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
+}
+function renderPointsTable(){
+  const box = $('pointsTableBox');
+  if(!box) return;
+  const hist = JSON.parse(localStorage.getItem('boundaryHistory') || '[]');
+  const table = {};
+  const ensure = t => { if(!table[t]) table[t] = {team:t,p:0,w:0,l:0,t:0,so:0,pts:0,rf:0,bf:0,ra:0,ba:0}; };
+  for(const m of hist){
+    const parts = String(m.teams || '').split(' vs ');
+    if(parts.length !== 2) continue;
+    const a = parts[0].trim(), b = parts[1].trim();
+    ensure(a); ensure(b);
+    table[a].p++; table[b].p++;
+    const res = String(m.result || '');
+    if(res.includes('Super Over')){
+      if(res.startsWith(a)) table[a].so++;
+      if(res.startsWith(b)) table[b].so++;
+    }
+    if(res.includes('Tied')){ table[a].t++; table[b].t++; table[a].pts+=1; table[b].pts+=1; }
+    else if(res.startsWith(a)){ table[a].w++; table[b].l++; table[a].pts+=2; }
+    else if(res.startsWith(b)){ table[b].w++; table[a].l++; table[b].pts+=2; }
+    // Real NRR calculation from sheetData if available
+    const sd = m.sheetData;
+    if(sd && Array.isArray(sd.inningsData) && sd.inningsData.length >= 2){
+      const i1 = sd.inningsData[0], i2 = sd.inningsData[1];
+      const maxBalls = (Number(sd.overs) || 20) * 6;
+      const b1 = i1.allOut ? maxBalls : Math.max(1, Number(i1.legal || 0));
+      const b2 = i2.allOut ? maxBalls : Math.max(1, Number(i2.legal || 0));
+      const inningsCount = sd.inningsData.length;
+      const batFirstTeam = inningsCount > 1 ? (sd.teams[sd.bowl] || a) : (sd.teams[sd.bat] || a);
+      const batSecondTeam = inningsCount > 1 ? (sd.teams[sd.bat] || b) : (sd.teams[sd.bowl] || b);
+      ensure(batFirstTeam); ensure(batSecondTeam);
+      table[batFirstTeam].rf += Number(i1.runs || 0);
+      table[batFirstTeam].bf += b1;
+      table[batFirstTeam].ra += Number(i2.runs || 0);
+      table[batFirstTeam].ba += b2;
+      table[batSecondTeam].rf += Number(i2.runs || 0);
+      table[batSecondTeam].bf += b2;
+      table[batSecondTeam].ra += Number(i1.runs || 0);
+      table[batSecondTeam].ba += b1;
+    }
+  }
+  const rows = Object.values(table).map(r => {
+    const rrF = r.bf ? (r.rf / (r.bf / 6)) : 0;
+    const rrA = r.ba ? (r.ra / (r.ba / 6)) : 0;
+    const nrr = rrF - rrA;
+    return { ...r, nrr };
+  }).sort((x,y) => y.pts - x.pts || y.nrr - x.nrr || y.w - x.w);
+  box.innerHTML = rows.length
+    ? `<table><tr><th>Team</th><th>P</th><th>W</th><th>L</th><th>T</th><th>SO</th><th>Pts</th><th>NRR</th></tr>${rows.map(r=>`<tr><td>${esc(r.team)}</td><td>${r.p}</td><td>${r.w}</td><td>${r.l}</td><td>${r.t}</td><td>${r.so}</td><td><b>${r.pts}</b></td><td>${r.nrr>=0?'+':''}${r.nrr.toFixed(2)}</td></tr>`).join('')}</table>`
+    : '<p class="muted small">Complete matches to populate points table.</p>';
+}
+function computeMaidens(innObj, bowlerName){
+  if(!innObj || !innObj.deliveries) return 0;
+  let maidens = 0, legal = 0, overRuns = 0, overBowler = null;
+  for(const d of innObj.deliveries){
+    if(legal === 0) overBowler = d.bowler;
+    overRuns += deliveryRuns(d);
+    if(d.legal){
+      legal++;
+      if(legal % 6 === 0){
+        if(overBowler === bowlerName && overRuns === 0) maidens++;
+        legal = 0; overRuns = 0; overBowler = null;
+      }
+    }
+  }
+  return maidens;
+}
+function exportScorecardTxt(){
+  if(!match || !inn()){ alert('Start a match first.'); return; }
+  openOfficialScoresheetModal(match.result || 'Live Match Snapshot', match);
+}
+
+function openFeedbackModal(){
+  const saved = JSON.parse(localStorage.getItem('boundaryFeedback') || '[]');
+  const lastNote = saved.length ? `<p class="small muted">Last saved (${esc(saved[0].date)}): ${esc(saved[0].note)}</p>` : '';
+  openModal(`
+    <h2>Send Feedback</h2>
+    <p class="small muted">GullyPulse sathi tumcha feedback / bug report ithe save kara (offline).</p>
+    <label>Rating</label>
+    <select id="feedbackRating">
+      <option value="5 - Great">5 - Great</option>
+      <option value="4 - Good">4 - Good</option>
+      <option value="3 - Okay">3 - Okay</option>
+      <option value="2 - Needs Work">2 - Needs Work</option>
+      <option value="1 - Bug">1 - Bug</option>
+    </select>
+    <label>Message / Suggestion</label>
+    <input id="feedbackInput" placeholder="e.g. Button layout or scoring suggestion">
+    ${lastNote}
+    <div class="actions">
+      <button class="primary" type="button" onclick="saveFeedback()">Save Feedback</button>
+      <button type="button" onclick="closeModal()">← Back</button>
+    </div>
+  `);
+}
+function saveFeedback(){
+  const note = ($('feedbackInput')?.value || '').trim();
+  const rating = $('feedbackRating')?.value || '5 - Great';
+  if(!note){ alert('Kahi feedback type kara.'); return; }
+  const arr = JSON.parse(localStorage.getItem('boundaryFeedback') || '[]');
+  arr.unshift({rating, note, date:new Date().toLocaleString('en-IN')});
+  localStorage.setItem('boundaryFeedback', JSON.stringify(arr.slice(0,20)));
+  closeModal();
+  showSettingsInfo(`Feedback saved (${rating}).`);
+}
+
+function showSettingsInfo(msg){
+  const box = $('settingsFeedback');
+  if(!box) return;
+  box.textContent = msg;
+  box.classList.remove('hidden');
+}
+function editBowlerLimit(){
+  const cur = (match && match.maxBowlerOvers) || Number(localStorage.getItem('boundaryDefaultBowlerLimit') || 4);
+  const val = prompt('Enter max overs per bowler (1-10):', String(cur));
+  if(val === null) return;
+  const n = Number(val);
+  if(!Number.isInteger(n) || n < 1 || n > 10){ showSettingsInfo('Enter a valid number between 1 and 10.'); return; }
+  localStorage.setItem('boundaryDefaultBowlerLimit', String(n));
+  if($('maxBowlerOvers')) $('maxBowlerOvers').value = String(n);
+  if(match) match.maxBowlerOvers = n;
+  if($('settingsBowlerLimit')) $('settingsBowlerLimit').textContent = `Max ${n} ov/bowler`;
+  showSettingsInfo(`Bowler over limit updated to ${n} overs.`);
+}
+
+function clearHistory(){
+  if(!confirm('Clear saved match history?')) return;
+  localStorage.removeItem('boundaryHistory'); if($('recentMatchesBox')) renderRecentMatches(); alert('History cleared.');
+}
+function shareAppInfo(){
+  if(navigator.share) navigator.share({title:'Cricket Scorer', text:'GullyPulse — Offline Cricket Scoring App'});
+  else alert('GullyPulse ready to use offline.');
+}
+
+function show(id){
+  closeModal();
+  recordNav(id);
+  ['home','setup','live','history','teams','players','tournaments','settings'].forEach(x => { const el=$(x); if(el) el.classList.toggle('hidden', x !== id); });
+  if($('appHeaderTitle')) $('appHeaderTitle').textContent = (id === 'live' && match) ? `${match.teams.A} v/s ${match.teams.B}` : '🏏 GullyPulse';
+  document.body.classList.toggle('on-home', id === 'home');
+  setNav(id==='history'?'history':(['teams','settings','home'].includes(id)?id:'home'));
+  if(id==='home'){ renderResumeMatchBox(); if($('recentMatchesBox')) renderRecentMatches(); }
+  if(id==='tournaments') renderPointsTable();
+}
+function goBack(){
+  if(navHistory.length > 1){
+    navHistory.pop();
+    const prev = navHistory[navHistory.length - 1] || 'home';
+    isHistoryNav = true;
+    show(prev);
+    isHistoryNav = false;
+  } else {
+    goHome();
+  }
+}
+function goHome(){
+  navHistory = ['home'];
+  if($('appHeaderTitle')) $('appHeaderTitle').textContent = '🏏 GullyPulse';
+  renderResumeMatchBox();
+show('home');
+}
+let lastCoinLetter = '?';
+let tossDone = false;
+function teamInitial(name){
+  const clean = String(name || '').trim();
+  return clean ? clean[0].toUpperCase() : 'T';
+}
+function goSetupStep(step){
+  const a = $('teamA').value.trim() || 'Team A';
+  const b = $('teamB').value.trim() || 'Team B';
+  if(step === 2){
+    $('toss').innerHTML = `<option value="A">${esc(a)}</option><option value="B">${esc(b)}</option>`;
+    $('tossTeamsLabel').textContent = `${a} vs ${b}`;
+    if(!tossDone){
+      $('tossCoin').textContent = '?';
+      $('tossResultBox').classList.add('hidden');
+      $('tossControls').classList.add('hidden');
+      $('nextToOpenersBtn').disabled = true;
+    } else {
+      $('tossCoin').textContent = lastCoinLetter;
+      $('tossControls').classList.remove('hidden');
+      $('nextToOpenersBtn').disabled = false;
+    }
+  }
+  if(step === 3){
+    if(!tossDone){ alert('Adhi coin flip kara.'); return; }
+    const winner = $('toss').value === 'A' ? a : b;
+    const dec = $('decision').value === 'bat' ? 'Bat' : 'Bowl';
+    $('tossSummaryLine').textContent = `Toss: ${winner} won (${lastCoinLetter}) and elected to ${dec} first.`;
+  }
+  ['setupStep1','setupStep2','setupStep3'].forEach((id, idx) => {
+    $(id).classList.toggle('hidden', (idx + 1) !== step);
+  });
+  ['stepPill1','stepPill2','stepPill3'].forEach((id, idx) => {
+    $(id).classList.toggle('active', (idx + 1) === step);
+  });
+}
+function flipTossCoin(){
+  const coin = $('tossCoin');
+  const btn = $('flipCoinBtn');
+  if(!coin || !btn) return;
+  btn.disabled = true;
+  coin.classList.add('flipping');
+  const a = $('teamA').value.trim() || 'Team A';
+  const b = $('teamB').value.trim() || 'Team B';
+  const winKey = Math.random() < 0.5 ? 'A' : 'B';
+  const winner = winKey === 'A' ? a : b;
+  const letter = teamInitial(winner);
+  setTimeout(() => {
+    coin.classList.remove('flipping');
+    coin.textContent = letter;
+    lastCoinLetter = letter;
+    tossDone = true;
+    $('toss').value = winKey;
+    const box = $('tossResultBox');
+    box.textContent = `Coin: ${letter} • ${winner} won the toss!`;
+    box.classList.remove('hidden');
+    $('tossControls').classList.remove('hidden');
+    $('nextToOpenersBtn').disabled = false;
+    btn.disabled = false;
+  }, 680);
+}
+function showSetup(){
+  tossDone = false;
+  lastCoinLetter = '?';
+  show('setup');
+  goSetupStep(1);
+}
+$('teamA').addEventListener('input', () => { $('toss').options[0].text = $('teamA').value; });
+$('teamB').addEventListener('input', () => { $('toss').options[1].text = $('teamB').value; });
+
+
+function renderHistoryList(){
+  const box = $('historyList');
+  if(!box) return;
+  const q = ($('historySearchInput')?.value || '').trim().toLowerCase();
+  const h = JSON.parse(localStorage.getItem('boundaryHistory') || '[]');
+  const indexed = h.map((item, idx) => ({item, idx})).filter(({item}) => {
+    if(!q) return true;
+    return String(item.teams||'').toLowerCase().includes(q) || String(item.result||'').toLowerCase().includes(q) || String(item.date||'').toLowerCase().includes(q);
+  });
+  box.innerHTML = indexed.length
+    ? indexed.map(({item, idx}) => {
+        const hasSheet = Boolean(item.sheetData && Array.isArray(item.sheetData.inningsData) && item.sheetData.inningsData.length);
+        return `<div class="row">
+          <div role="button" tabindex="0" style="cursor:pointer;flex:1" onclick="openHistoryMatch(${idx})"><b>${esc(item.teams)}</b><div class="small muted">${esc(item.result||'Match saved')} • ${hasSheet ? 'Tap to view scoresheet' : 'Summary only'}</div></div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="pill">${esc(item.date)}</span>
+            <button type="button" class="warn" style="min-height:30px;padding:3px 9px;font-size:11px;border-radius:999px" onclick="event.stopPropagation();deleteHistoryMatch(${idx})">Delete</button>
+          </div>
+        </div>`;
+      }).join('')
+    : '<p class="muted">No matching matches found.</p>';
+}
+function deleteHistoryMatch(idx){
+  const h = JSON.parse(localStorage.getItem('boundaryHistory') || '[]');
+  if(!h[idx]) return;
+  if(!confirm(`Delete "${h[idx].teams}" from history?`)) return;
+  h.splice(idx, 1);
+  localStorage.setItem('boundaryHistory', JSON.stringify(h));
+  renderHistoryList();
+  if($('recentMatchesBox')) renderRecentMatches();
+  showToast('Match deleted from history.');
+}
+function renderStorageUsage(){
+  const box = $('storageUsageBox');
+  if(!box) return;
+  let bytes = 0;
+  for(let i = 0; i < localStorage.length; i++){
+    const k = localStorage.key(i) || '';
+    const v = localStorage.getItem(k) || '';
+    bytes += (k.length + v.length) * 2;
+  }
+  const kb = (bytes / 1024).toFixed(1);
+  const pct = Math.min(100, Math.round((bytes / (5 * 1024 * 1024)) * 100));
+  box.innerHTML = `<div class="rrr-top"><span>Offline Storage Used</span><span>${kb} KB / ~5 MB (${pct}%)</span></div><div class="storage-bar"><div class="storage-fill" style="width:${Math.max(2,pct)}%"></div></div>`;
+}
+function autoFillFromRosters(){
+  const rosters = JSON.parse(localStorage.getItem('boundaryRosters') || '{}');
+  const a = ($('teamA')?.value || '').trim();
+  const b = ($('teamB')?.value || '').trim();
+  const rA = rosters[a] || [];
+  const rB = rosters[b] || [];
+  const dec = $('decision')?.value || 'bat';
+  const toss = $('toss')?.value || 'A';
+  const batFirst = dec === 'bat' ? toss : (toss === 'A' ? 'B' : 'A');
+  const batRoster = batFirst === 'A' ? rA : rB;
+  const bowlRoster = batFirst === 'A' ? rB : rA;
+  if(batRoster[0] && $('bat1')) $('bat1').value = batRoster[0];
+  if(batRoster[1] && $('bat2')) $('bat2').value = batRoster[1];
+  if(bowlRoster[0] && $('bowl1')) $('bowl1').value = bowlRoster[0];
+  showToast(batRoster.length || bowlRoster.length ? 'Auto-filled from saved rosters!' : 'No roster players found for selected teams.');
+}
+function exportBroadcastCardPNG(titleText, resultText, s1Text, s2Text, potmText){
+  const canvas = document.createElement('canvas');
+  canvas.width = 1080; canvas.height = 660;
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createLinearGradient(0,0,1080,660);
+  grad.addColorStop(0,'#0f172a'); grad.addColorStop(0.55,'#091122'); grad.addColorStop(1,'#020617');
+  ctx.fillStyle = grad; ctx.fillRect(0,0,1080,660);
+  ctx.strokeStyle = '#00e59b'; ctx.lineWidth = 5; ctx.strokeRect(24,24,1032,612);
+  ctx.fillStyle = 'rgba(0,229,155,0.14)'; ctx.fillRect(64,58,390,38);
+  ctx.fillStyle = '#5bffc8'; ctx.font = 'bold 19px sans-serif'; ctx.fillText('BOUNDARY SCORER  •  OFFICIAL RESULT', 82, 84);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 54px sans-serif'; ctx.fillText(titleText || 'Match Result', 64, 158);
+  ctx.fillStyle = '#38d9c0'; ctx.font = 'bold 28px sans-serif'; ctx.fillText(resultText || '', 64, 206);
+  ctx.fillStyle = 'rgba(255,255,255,0.07)';
+  ctx.fillRect(64,242,456,154); ctx.fillRect(560,242,456,154);
+  ctx.strokeStyle = 'rgba(148,163,184,0.3)'; ctx.lineWidth = 2;
+  ctx.strokeRect(64,242,456,154); ctx.strokeRect(560,242,456,154);
+  ctx.fillStyle = '#9db0cc'; ctx.font = 'bold 19px sans-serif'; ctx.fillText('1ST INNINGS', 92, 286); ctx.fillText('2ND INNINGS', 588, 286);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 44px sans-serif'; ctx.fillText(s1Text || '-', 92, 356); ctx.fillText(s2Text || '-', 588, 356);
+  const pGrad = ctx.createLinearGradient(64,432,1016,568);
+  pGrad.addColorStop(0,'rgba(255,183,3,0.28)'); pGrad.addColorStop(1,'rgba(255,183,3,0.10)');
+  ctx.fillStyle = pGrad; ctx.fillRect(64,432,952,136);
+  ctx.strokeStyle = '#ffb703'; ctx.lineWidth = 3; ctx.strokeRect(64,432,952,136);
+  ctx.fillStyle = '#fcd34d'; ctx.font = 'bold 20px sans-serif'; ctx.fillText('🏆  PLAYER OF THE MATCH', 94, 474);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 40px sans-serif'; ctx.fillText(potmText || '-', 94, 534);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '18px sans-serif'; ctx.fillText('Generated by GullyPulse', 64, 608);
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = 'broadcast-result-card.png';
+  a.click();
+  showToast('Result Card PNG downloaded!');
+}
+
+function showHistory(){
+  show('history');
+  renderHistoryList();
+}
+
+function createMatch(){
+  const a = $('teamA').value.trim() || 'Team A';
+  const b = $('teamB').value.trim() || 'Team B';
+  const o = Number($('overs').value);
+  const maxBowlOv = Math.max(1, Number($('maxBowlerOvers')?.value) || Math.max(1, Math.ceil(o / 5)));
+  if(!Number.isInteger(o) || o < 1){ alert('Enter 1 or more overs.'); return; }
+  const toss = $('toss').value, decision = $('decision').value;
+  const batFirst = decision === 'bat' ? toss : (toss === 'A' ? 'B' : 'A');
+  const b1 = $('bat1').value.trim(), b2 = $('bat2').value.trim(), bw1 = $('bowl1').value.trim();
+  if(!b1 || !b2 || !bw1){ alert('Enter opening batters and opening bowler names.'); return; }
+  match = {
+    teams:{A:a,B:b}, overs:o, maxBowlerOvers:maxBowlOv, innings:1, bat:batFirst, bowl:batFirst==='A'?'B':'A',
+    inningsData:[], current:null, result:'', created:new Date().toLocaleString('en-IN')
+  };
+  startInnings([b1,b2], bw1);
+  show('live');
+  render();
+}
+
+function newInningsData(batters, bowler){
+  return {
+    batters: batters.map(name => ({name,r:0,b:0,f4:0,f6:0,out:false,retiredHurt:false,dismissal:'Not out'})),
+    bowlers: [{name:bowler,balls:0,r:0,w:0,wide:0,nb:0}],
+    striker:0, non:1, curBowler:0, needsBowler:false,
+    runs:0, wickets:0, legal:0, extras:{wide:0,nb:0,bye:0,lb:0},
+    deliveries:[], allOut:false, inningsComplete:false
+  };
+}
+function startInnings(batters, bowler){
+  match.current = newInningsData(batters, bowler);
+  match.inningsData.push(match.current);
+  undoStack = [];
+}
+function inn(){ return match.current; }
+function snapshot(){ undoStack.push(JSON.stringify(match)); if(undoStack.length > 40) undoStack.shift(); }
+
+function deliveryRuns(d){
+  if(!d || d.isWicket) return 0;
+  if(typeof d.runs === 'number') return d.runs;
+  const lbl = String(d.label || '');
+  const nbPlus = lbl.match(/^NB\+(\d+)$/i);
+  if(nbPlus) return 1 + Number(nbPlus[1]);
+  if(/^NB$/i.test(lbl)) return 1;
+  const m = lbl.match(/\d+/);
+  return m ? Number(m[0]) : 0;
+}
+
+function overText(n){ return Math.floor(n/6) + '.' + (n%6); }
+function activeBatter(i){ return i >= 0 && inn().batters[i] && !inn().batters[i].out; }
+function currentBowler(){ return inn().curBowler >= 0 ? inn().bowlers[inn().curBowler] : null; }
+
+function ensureReady(){
+  if(!match || !inn()) return false;
+  if(inn().inningsComplete){
+    showToast('1st Innings complete ahe! Undo kela tarach continue hoil.');
+    if(match.innings === 1) onFirstInningsOversCompleted();
+    return false;
+  }
+  if(inn().needsBowler || !currentBowler()){ openBowlerModal(true); return false; }
+  if(!activeBatter(inn().striker) || !activeBatter(inn().non)){ chooseNextBatter(); return false; }
+  return true;
+}
+function swap(){
+  if(!match || !inn()) return;
+  snapshot();
+  const t = inn().striker; inn().striker = inn().non; inn().non = t;
+  render();
+}
+function swapInternal(){
+  const t = inn().striker; inn().striker = inn().non; inn().non = t;
+}
+
+function bowlerMaxBalls(){
+  const limitOv = match && match.maxBowlerOvers ? match.maxBowlerOvers : 4;
+  return limitOv * 6;
+}
+function isBowlerBlocked(x, i, required){
+  const b = x.bowlers[i];
+  if(!b) return {blocked:true, reason:'Invalid'};
+  const maxB = bowlerMaxBalls();
+  if(b.balls >= maxB) return {blocked:true, reason:`Limit full (${match.maxBowlerOvers} ov)`};
+  if(required && x.lastBowlerIdx === i) return {blocked:true, reason:'Last over bowler'};
+  return {blocked:false, reason:''};
+}
+function openBowlerModal(required){
+  const x = inn();
+  const limitOv = match.maxBowlerOvers || 4;
+  const opts = x.bowlers.map((b,i) => {
+    const chk = isBowlerBlocked(x, i, required);
+    const label = `${b.name} (${overText(b.balls)}/${limitOv} ov, ${b.w}W)${chk.blocked ? ' - ' + chk.reason : ''}`;
+    return `<option value="${i}" ${chk.blocked ? 'disabled' : ''}>${esc(label)}</option>`;
+  }).join('');
+  const firstAvail = x.bowlers.findIndex((_,i) => !isBowlerBlocked(x, i, required).blocked);
+  openModal(`
+    <h2>${required ? 'Select Bowler for New Over' : 'Select / Change Bowler'}</h2>
+    <p class="small muted">Limit: max <b>${limitOv}</b> overs per bowler${required ? ' • Mage over ghenara bowler consecutive nahi gheu shakat.' : ''}.</p>
+    <label>Available Bowler</label>
+    <select id="modalBowlerSelect">${opts}</select>
+    <label>Or new Bowler name</label>
+    <input id="modalNewBowler" placeholder="e.g. Jasprit Bumrah">
+    <div class="actions">
+      <button class="primary" type="button" onclick="confirmBowlerModal(${required?'true':'false'})">Confirm Bowler</button>
+      ${required ? '' : '<button type="button" onclick="closeModal()">Cancel</button>'}
+    </div>
+  `, required);
+  if(firstAvail >= 0 && $('modalBowlerSelect')) $('modalBowlerSelect').value = String(firstAvail);
+}
+function confirmBowlerModal(required){
+  const x = inn();
+  const newName = $('modalNewBowler').value.trim();
+  const limitOv = match.maxBowlerOvers || 4;
+  let idx = -1;
+  snapshot();
+  if(newName){
+    idx = x.bowlers.findIndex(b => b.name.toLowerCase() === newName.toLowerCase());
+    if(idx >= 0){
+      const chk = isBowlerBlocked(x, idx, required);
+      if(chk.blocked){ undoStack.pop(); alert(chk.reason + ' — dusra bowler nivda.'); return; }
+    } else {
+      x.bowlers.push({name:newName,balls:0,r:0,w:0,wide:0,nb:0});
+      idx = x.bowlers.length - 1;
+    }
+  } else {
+    idx = Number($('modalBowlerSelect').value);
+    if(!x.bowlers[idx]){ undoStack.pop(); alert('Select a bowler.'); return; }
+    const chk = isBowlerBlocked(x, idx, required);
+    if(chk.blocked){ undoStack.pop(); alert(`${x.bowlers[idx].name}: ${chk.reason} (max ${limitOv} ov).`); return; }
+  }
+  x.curBowler = idx;
+  x.needsBowler = false;
+  closeModal();
+  render();
+}
+
+function addBatter(){
+  const n = prompt('Enter new batter name:');
+  if(!n || !n.trim()) return;
+  snapshot();
+  inn().batters.push({name:n.trim(),r:0,b:0,f4:0,f6:0,out:false,retiredHurt:false,dismissal:'Not out'});
+  render();
+}
+function chooseNextBatter(){
+  const x = inn();
+  const outSlot = !activeBatter(x.striker) ? 'striker' : (!activeBatter(x.non) ? 'non' : null);
+  if(!outSlot){ alert('Both crease slots are already filled.'); return; }
+  const opts = x.batters.map((p,i) => (!p.out||p.retiredHurt) && i!==x.striker && i!==x.non
+    ? `<option value="${i}">${esc(p.name)}${p.retiredHurt?' (Retired Hurt - can return)':''}</option>` : '').join('');
+  openModal(`
+    <h2>Incoming Batter (${outSlot === 'striker' ? 'Striker' : 'Non-Striker'})</h2>
+    ${opts ? `<label>Select available batter</label><select id="incoming">${opts}</select>` : '<p class="small muted">No available batter; enter a new name below.</p>'}
+    <label>Or new batter name</label>
+    <input id="incomingNew" placeholder="e.g. Hardik Pandya">
+    <div class="actions">
+      <button class="primary" type="button" onclick="setIncoming('${outSlot}')">Confirm</button>
+      <button type="button" onclick="closeModal()">Cancel</button>
+    </div>
+  `);
+}
+function setIncoming(slot){
+  const x = inn();
+  const newName = $('incomingNew') ? $('incomingNew').value.trim() : '';
+  snapshot();
+  let idx = -1;
+  if(newName){
+    x.batters.push({name:newName,r:0,b:0,f4:0,f6:0,out:false,retiredHurt:false,dismissal:'Not out'});
+    idx = x.batters.length - 1;
+  } else {
+    const sel = $('incoming');
+    if(!sel){ alert('Select a batter.'); return; }
+    idx = Number(sel.value);
+    if(!x.batters[idx]) return;
+    x.batters[idx].out = false;
+    x.batters[idx].retiredHurt = false;
+    x.batters[idx].dismissal = 'Not out';
+  }
+  x[slot] = idx;
+  closeModal();
+  render();
+}
+function selectBatter(slot, i){
+  if(i === '') return;
+  const n = Number(i);
+  if(!activeBatter(n)){ alert('Cannot select an out batter.'); render(); return; }
+  if((slot==='striker' && n===inn().non) || (slot==='non' && n===inn().striker)){ alert('Choose two different batters.'); render(); return; }
+  snapshot();
+  inn()[slot] = n;
+  render();
+}
+
+function onOverCompleted(){
+  const x = inn();
+  x.lastBowlerIdx = x.curBowler;
+  x.curBowler = -1;
+  x.needsBowler = true;
+  swapInternal();
+  render();
+  if(x.legal < match.overs * 6) openBowlerModal(true);
+}
+
+function ballRecord(type, batRuns, extraRuns, legal, extraKey, labelText){
+  snapshot();
+  const x = inn(), p = x.batters[x.striker], b = currentBowler();
+  x.runs += batRuns + extraRuns;
+  if(type === 'run'){ p.r += batRuns; p.b++; if(batRuns===4)p.f4++; if(batRuns===6)p.f6++; b.r += batRuns; }
+  if(extraKey){
+    x.extras[extraKey] += extraRuns;
+    if(extraKey==='wide'){ b.wide += extraRuns; b.r += extraRuns; }
+    else if(extraKey==='nb'){ b.nb += 1; b.r += extraRuns; }
+    else { b.r += extraRuns; }
+  }
+  if(legal){ x.legal++; b.balls++; }
+  x.deliveries.push({label:labelText, runs:batRuns+extraRuns, bowler:b?b.name:'', legal, isBoundary:batRuns===4||batRuns===6, isWicket:false, isExtra:Boolean(extraKey)});
+  if(type === 'run' && batRuns % 2 === 1) swapInternal();
+  if(type === 'run' && p){
+    const prevR = p.r - batRuns;
+    if(prevR < 100 && p.r >= 100) playScoringEffect('100', `${p.name} Century (100*)`);
+    else if(prevR < 50 && p.r >= 50) playScoringEffect('50', `${p.name} Half-Century (50*)`);
+  }
+  if(x.wickets >= 10){
+    x.allOut = true;
+    if(match.innings === 1){ onFirstInningsOversCompleted(); return; }
+    else{ handleSecondInningsEnd(match.inningsData[0].runs, x.runs); return; }
+  }
+  if(match.innings === 2 && match.inningsData[0] && x.runs > match.inningsData[0].runs){
+    finishMatch(match.teams[match.bat] + ' won by ' + (10 - x.wickets) + ' wickets');
+    return;
+  }
+  if(x.legal >= match.overs * 6){
+    if(match.innings === 1){
+      onFirstInningsOversCompleted();
+      return;
+    }else{
+      handleSecondInningsEnd(match.inningsData[0].runs, x.runs);
+      return;
+    }
+  }
+  if(legal && x.legal % 6 === 0){ onOverCompleted(); return; }
+  render();
+}
+
+
+let audioCtx = null;
+let crowdNoiseBuffer = null;
+function getAudioCtx(){
+  if(!isFxEnabled()) return null;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx) return null;
+  if(!audioCtx) audioCtx = new Ctx();
+  if(audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+  return audioCtx;
+}
+function getCrowdBuffer(ctx){
+  if(crowdNoiseBuffer && crowdNoiseBuffer.sampleRate === ctx.sampleRate) return crowdNoiseBuffer;
+  const len = Math.floor(ctx.sampleRate * 2.4);
+  const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+  const data = buf.getChannelData(0);
+  let last = 0;
+  for(let i = 0; i < len; i++){
+    const white = Math.random() * 2 - 1;
+    // Pinkish/warm stadium murmur filter
+    data[i] = (last + 0.08 * white) / 1.08;
+    last = data[i];
+    data[i] *= (0.65 + 0.35 * Math.sin(i * 0.004));
+  }
+  crowdNoiseBuffer = buf;
+  return buf;
+}
+let audioCompressor = null;
+function ensureAudioChain(ctx){
+  if(audioCompressor && audioCompressor._ctx === ctx) return audioCompressor;
+  const comp = ctx.createDynamicsCompressor();
+  comp.threshold.setValueAtTime(-16, ctx.currentTime);
+  comp.knee.setValueAtTime(18, ctx.currentTime);
+  comp.ratio.setValueAtTime(8, ctx.currentTime);
+  comp.attack.setValueAtTime(0.005, ctx.currentTime);
+  comp.release.setValueAtTime(0.18, ctx.currentTime);
+
+  const masterGain = ctx.createGain();
+  masterGain.gain.setValueAtTime(1.45, ctx.currentTime);
+
+  comp.connect(masterGain);
+  masterGain.connect(ctx.destination);
+  comp._ctx = ctx;
+  comp._out = masterGain;
+  audioCompressor = comp;
+  return masterGain;
+}
+function playCrowdRoar(ctx, intensity='medium'){
+  const now = ctx.currentTime;
+  const buf = getCrowdBuffer(ctx);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.setValueAtTime(intensity === 'six' ? 1050 : (intensity === 'four' ? 880 : 760), now);
+  filter.Q.setValueAtTime(0.65, now);
+
+  const shelf = ctx.createBiquadFilter();
+  shelf.type = 'highshelf';
+  shelf.frequency.setValueAtTime(2200, now);
+  shelf.gain.setValueAtTime(intensity === 'six' ? 6 : 3.5, now);
+
+  const gain = ctx.createGain();
+  const peak = intensity === 'six' ? 0.68 : (intensity === 'four' ? 0.52 : (intensity === 'wicket' ? 0.58 : 0.16));
+  const dur = intensity === 'six' ? 2.5 : (intensity === 'four' ? 1.75 : (intensity === 'wicket' ? 1.95 : 0.75));
+
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(peak, now + 0.08);
+  gain.gain.exponentialRampToValueAtTime(peak * 0.65, now + dur * 0.55);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+  const chain = ensureAudioChain(ctx);
+  src.connect(filter);
+  filter.connect(shelf);
+  shelf.connect(gain);
+  gain.connect(chain);
+  src.start(now);
+  src.stop(now + dur + 0.08);
+}
+function playAirHorn(ctx, dur=0.55, baseFreq=295){
+  const now = ctx.currentTime;
+  const chain = ensureAudioChain(ctx);
+  [1, 1.5, 2].forEach((mult, idx) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = idx === 0 ? 'sawtooth' : 'square';
+    osc.frequency.setValueAtTime(baseFreq * mult, now);
+    osc.frequency.exponentialRampToValueAtTime(baseFreq * mult * 1.06, now + dur);
+    g.gain.setValueAtTime(0.001, now);
+    g.gain.linearRampToValueAtTime(0.16 / (idx + 1), now + 0.03);
+    g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+    osc.connect(g);
+    g.connect(chain);
+    osc.start(now);
+    osc.stop(now + dur + 0.04);
+  });
+}
+function playTone(ctx, freq, startTime, duration, type='sine', gainPeak=0.2, endFreq=null){
+  const chain = ensureAudioChain(ctx);
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, startTime);
+  if(endFreq !== null) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), startTime + duration);
+  gain.gain.setValueAtTime(0.001, startTime);
+  gain.gain.exponentialRampToValueAtTime(gainPeak, startTime + 0.01);
+  gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+  osc.connect(gain);
+  gain.connect(chain);
+  osc.start(startTime);
+  osc.stop(startTime + duration + 0.02);
+}
+function pickHindiVoice(){
+  try{
+    if(!('speechSynthesis' in window)) return null;
+    const voices = window.speechSynthesis.getVoices() || [];
+    return voices.find(v => /hi(-|_)?in/i.test(v.lang || '')) ||
+           voices.find(v => /hindi/i.test(v.name || '')) ||
+           voices.find(v => /en(-|_)?in/i.test(v.lang || '')) ||
+           null;
+  }catch(e){ return null; }
+}
+function speakCommentary(text, opts={}){
+  if(!isFxEnabled()) return;
+  return;
+  try{
+    if(!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    const v = pickHindiVoice();
+    if(v) utter.voice = v;
+    utter.lang = (v && v.lang) ? v.lang : 'hi-IN';
+    utter.rate = opts.rate || 1.12;
+    utter.pitch = opts.pitch || 1.18;
+    utter.volume = 1.0;
+    window.speechSynthesis.speak(utter);
+  }catch(e){}
+}
+function playSoundFX(kind, label){
+  if(!isFxEnabled()) return;
+  const ctx = getAudioCtx();
+  const lbl = String(label || '');
+  let speech = '';
+  let opts = {rate: 1.12, pitch: 1.18};
+  const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+
+  if(kind === 6){
+    if(ctx){
+      playCrowdRoar(ctx, 'six');
+      playAirHorn(ctx, 0.72, 310);
+      const now = ctx.currentTime;
+      playTone(ctx, 587.33, now, 0.22, 'triangle', 0.28, 880);
+      playTone(ctx, 880, now + 0.16, 0.45, 'triangle', 0.3, 1174.66);
+    }
+    speech = pick([
+      'छक्का! क्या शॉट मारा है, गेंद सीधा स्टैंड्स में!',
+      'छह रन! ज़बरदस्त छक्का, पूरा स्टेडियम गूंज उठा!',
+      'मैक्सिमम! छह रन, बॉलर के होश उड़ा दिए!'
+    ]);
+    opts = {rate: 1.16, pitch: 1.24};
+  } else if(kind === 4){
+    if(ctx){
+      playCrowdRoar(ctx, 'four');
+      playAirHorn(ctx, 0.36, 360);
+      const now = ctx.currentTime;
+      playTone(ctx, 493.88, now, 0.14, 'triangle', 0.24, 739.99);
+      playTone(ctx, 739.99, now + 0.11, 0.26, 'triangle', 0.25, 987.77);
+    }
+    speech = pick([
+      'चौका! शानदार टाइमिंग, गेंद बाउंड्री के पार!',
+      'चार रन! बेहतरीन शॉट, फील्डर देखते रह गए!',
+      'बाउंड्री! चार रन, कड़क शुरुआत!'
+    ]);
+    opts = {rate: 1.14, pitch: 1.2};
+  } else if(kind === 'W'){
+    if(ctx){
+      playCrowdRoar(ctx, 'wicket');
+      const now = ctx.currentTime;
+      playTone(ctx, 240, now, 0.28, 'sawtooth', 0.32, 80);
+      playTone(ctx, 150, now + 0.18, 0.3, 'square', 0.22, 70);
+    }
+    speech = lbl
+      ? `विकेट! बड़ा झटका, ${lbl}!`
+      : 'विकेट! बल्लेबाज़ को वापस जाना होगा!';
+    opts = {rate: 1.08, pitch: 1.05};
+  } else if(kind === 'E'){
+    if(ctx) playCrowdRoar(ctx, 'low');
+    if(/wd/i.test(lbl)) speech = 'वाइड बॉल, एक्स्ट्रा रन!';
+    else if(/nb/i.test(lbl)) speech = 'नो बॉल! फ्री हिट का मौका!';
+    else speech = 'एक्स्ट्रा रन जुड़ा!';
+  } else if(kind === 0){
+    if(ctx) playCrowdRoar(ctx, 'low');
+    speech = pick(['डॉट बॉल, कसी हुई गेंदबाज़ी!', 'कोई रन नहीं, बढ़िया डॉट गेंद!']);
+  } else if(kind === 1){
+    if(ctx) playCrowdRoar(ctx, 'low');
+    speech = pick(['एक रन, समझदारी से सिंगल चुराया!', 'एक रन!']);
+  } else if(kind === 2){
+    if(ctx) playCrowdRoar(ctx, 'low');
+    speech = pick(['दो रन, तेज़ रनिंग बिटवीन द विकेट्स!', 'दो रन!']);
+  } else if(kind === 3){
+    if(ctx) playCrowdRoar(ctx, 'four');
+    speech = 'तीन रन, शानदार दौड़!';
+  } else {
+    speech = lbl || '';
+  }
+  if(speech) speakCommentary(speech, opts);
+}
+function playScoringEffect(kind, label){
+  playSoundFX(kind, label);
+  const scoreEl = $('score');
+  if(scoreEl){
+    scoreEl.classList.remove('score-pulse');
+    void scoreEl.offsetWidth;
+    scoreEl.classList.add('score-pulse');
+  }
+  if(isFxEnabled() && navigator.vibrate){
+    if(kind === 6) navigator.vibrate([45,30,70]);
+    else if(kind === 4) navigator.vibrate([35,25,35]);
+    else if(kind === 'W') navigator.vibrate([80,40,80]);
+  }
+  if(kind === 6 || kind === 4 || kind === 'W' || kind === '50' || kind === '100' || kind === 'WIN'){
+    const ov = $('fxOverlay');
+    if(!ov) return;
+    const isBig = (kind === '50' || kind === '100' || kind === 'WIN');
+    const cls = kind === 6 ? 'fx-6' : (kind === 4 ? 'fx-4' : (kind === '50' ? 'fx-50' : (kind === '100' ? 'fx-100' : (kind === 'WIN' ? 'fx-win' : 'fx-w'))));
+    const title = kind === 6 ? 'SIXER! 6' : (kind === 4 ? 'FOUR! 4' : (kind === '50' ? 'FIFTY! 50' : (kind === '100' ? 'CENTURY! 100' : (kind === 'WIN' ? 'CHAMPIONS!' : 'WICKET!'))));
+    const sub = kind === 6 ? 'MAXIMUM CELEBRATION' : (kind === 4 ? 'BOUNDARY CRACKED' : (label || 'CELEBRATION'));
+    const colors = isBig
+      ? ['#ffd666','#ff3b5c','#00e59b','#38bdf8','#f472b6','#fde047']
+      : (kind === 6 ? ['#ffd666','#00e59b','#3a86ff','#ff595e'] : (kind === 4 ? ['#00e59b','#38d9c0','#ffffff'] : ['#ff3b5c','#fda4af']));
+    let sparks = '';
+    const count = kind === 'WIN' ? 42 : (kind === '100' ? 36 : (kind === '50' ? 28 : (kind === 6 ? 22 : (kind === 4 ? 12 : 0))));
+    for(let i=0;i<count;i++){
+      const angle = (Math.PI * 2 * i) / count;
+      const dist = (isBig ? 185 : 130) + (i % 4) * 34;
+      const tx = Math.cos(angle) * dist;
+      const ty = Math.sin(angle) * dist - (isBig ? 36 : 0);
+      const col = colors[i % colors.length];
+      if(isBig && i % 2 === 0){
+        const deg = Math.round((angle * 180) / Math.PI) + 90;
+        sparks += `<span class="fx-cracker" style="background:${col};box-shadow:0 0 12px ${col};--tx:${tx.toFixed(0)}px;--ty:${ty.toFixed(0)}px;--rot:${deg}deg"></span>`;
+      } else {
+        sparks += `<span class="fx-spark" style="background:${col};box-shadow:0 0 10px ${col};--tx:${tx.toFixed(0)}px;--ty:${ty.toFixed(0)}px"></span>`;
+      }
+    }
+    ov.innerHTML = `${sparks}<div class="fx-banner ${cls}">${title}<div class="fx-sub">${esc(sub)}</div></div>`;
+    ov.classList.remove('hidden');
+    clearTimeout(window.__fxTimer);
+    window.__fxTimer = setTimeout(() => { ov.classList.add('hidden'); ov.innerHTML = ''; }, isBig ? 1850 : (kind === 6 ? 1050 : 880));
+    return;
+  }
+  const chip = document.createElement('div');
+  chip.className = 'mini-chip';
+  chip.textContent = label || `+${kind}`;
+  document.body.appendChild(chip);
+  setTimeout(() => chip.remove(), 780);
+}
+
+function runs(n){
+  try{
+    if(!ensureReady()) return;
+    playScoringEffect(n, n===0?'Dot Ball (0)':`+${n} Run${n>1?'s':''}`);
+    ballRecord('run', n, 0, true, null, String(n));
+  }catch(e){
+    console.error('runs error:', e);
+    if(match && match.current) ballRecord('run', n, 0, true, null, String(n));
+  }
+}
+function extra(t){
+  if(!ensureReady()) return;
+  if(t === 'No Ball'){
+    openNoBallModal();
+    return;
+  }
+  const n = Number(prompt(t + ' extra runs?', '1'));
+  if(!Number.isInteger(n) || n < 1){ alert('Enter at least 1 extra run.'); return; }
+  if(t==='Wide'){ playScoringEffect('E', `Wide +${n}`); ballRecord(t,0,n,false,'wide',`Wd+${n}`); }
+  else if(t==='Bye'){ playScoringEffect('E', `Bye +${n}`); ballRecord(t,0,n,true,'bye',`B${n}`); }
+  else { playScoringEffect('E', `Leg Bye +${n}`); ballRecord(t,0,n,true,'lb',`LB${n}`); }
+}
+
+function openNoBallModal(){
+  openModal(`
+    <h2>No Ball Scoring</h2>
+    <p class="small muted">No Ball (1 run) + batter/extra runs (0, 1, 2, 3, 4, 6).</p>
+    <label>Runs off bat / extras (plus 1 NB)</label>
+    <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px">
+      <button type="button" onclick="confirmNoBall(0)">NB+0 (1)</button>
+      <button type="button" onclick="confirmNoBall(1)">NB+1 (2)</button>
+      <button type="button" onclick="confirmNoBall(2)">NB+2 (3)</button>
+      <button type="button" onclick="confirmNoBall(3)">NB+3 (4)</button>
+      <button class="primary" type="button" onclick="confirmNoBall(4)">NB+4 (5)</button>
+      <button class="primary" type="button" onclick="confirmNoBall(6)">NB+6 (7)</button>
+    </div>
+    <label>Run type</label>
+    <select id="nbRunType">
+      <option value="bat">Bat Runs (credits batter &amp; SR)</option>
+      <option value="bye">Byes / Leg Byes (team extras only)</option>
+    </select>
+    <div class="actions">
+      <button type="button" onclick="closeModal()">Cancel</button>
+    </div>
+  `);
+}
+
+function confirmNoBall(offRuns){
+  if(!ensureReady()) return;
+  const mode = ($('nbRunType')?.value) || 'bat';
+  const totalRuns = 1 + Number(offRuns || 0);
+  closeModal();
+  if(offRuns === 6) playScoringEffect(6, `NO BALL + 6 (${totalRuns})`);
+  else if(offRuns === 4) playScoringEffect(4, `NO BALL + 4 (${totalRuns})`);
+  else playScoringEffect('E', `No Ball +${offRuns} (${totalRuns})`);
+
+  snapshot();
+  const x = inn(), p = x.batters[x.striker], b = currentBowler();
+  x.runs += totalRuns;
+  x.extras.nb += 1;
+  if(b){ b.nb += 1; b.r += totalRuns; }
+  if(mode === 'bat'){
+    if(p){
+      p.r += offRuns;
+      p.b += 1;
+      if(offRuns === 4) p.f4 += 1;
+      if(offRuns === 6) p.f6 += 1;
+    }
+  } else {
+    x.extras.bye += offRuns;
+  }
+  const label = offRuns > 0 ? `NB+${offRuns}` : 'NB';
+  x.deliveries.push({
+    label,
+    runs: totalRuns,
+    bowler: b ? b.name : '',
+    legal: false,
+    isBoundary: offRuns === 4 || offRuns === 6,
+    isWicket: false,
+    isExtra: true
+  });
+  if(mode === 'bat' && offRuns % 2 === 1) swapInternal();
+  freeHitActive = true;
+  showToast('Free Hit ON (next ball)');
+  if(match.innings === 2 && match.inningsData[0] && x.runs > match.inningsData[0].runs){
+    finishMatch(match.teams[match.bat] + ' won by ' + (10 - x.wickets) + ' wickets');
+    return;
+  }
+  render();
+}
+
+function retireBatter(){
+  if(!ensureReady()) return;
+  const x = inn();
+  openModal(`
+    <h2>Retire Batter</h2>
+    <label>Which batter is retiring?</label>
+    <select id="retireWho">
+      <option value="striker">Striker: ${esc(x.batters[x.striker].name)}</option>
+      <option value="non">Non-striker: ${esc(x.batters[x.non].name)}</option>
+    </select>
+    <label>Retirement type</label>
+    <select id="retireType">
+      <option value="Retired Hurt">Retired Hurt (does not count as wicket)</option>
+      <option value="Retired Out">Retired Out (counts as wicket)</option>
+    </select>
+    <div class="actions">
+      <button class="primary" type="button" onclick="confirmRetirement()">Confirm Retire</button>
+      <button type="button" onclick="closeModal()">Cancel</button>
+    </div>
+  `);
+}
+function confirmRetirement(){
+  const x = inn(), slot = $('retireWho').value, type = $('retireType').value, idx = x[slot], p = x.batters[idx];
+  if(!p || p.out) return;
+  snapshot();
+  p.out = true; p.retiredHurt = (type === 'Retired Hurt'); p.dismissal = type;
+  if(type === 'Retired Out') x.wickets++;
+  if(slot === 'striker') x.striker = -1; else x.non = -1;
+  closeModal(); render();
+}
+
+function openWicket(){
+  if(!ensureReady()) return;
+  const x = inn();
+  openModal(`
+    <h2>Wicket Details</h2>
+    <label>Dismissal type</label>
+    <select id="dismissal" onchange="toggleRunout()">
+      <option>Bowled</option><option>Caught</option><option>Caught & Bowled</option>
+      <option>LBW</option><option>Stumped</option><option>Run Out</option>
+      <option>Hit Wicket</option><option>Retired Out</option>
+    </select>
+    <label>Who is dismissed?</label>
+    <select id="outWho">
+      <option value="striker">Striker: ${esc(x.batters[x.striker].name)}</option>
+      <option value="non">Non-striker: ${esc(x.batters[x.non].name)}</option>
+    </select>
+    <div id="runoutFields" class="hidden">
+      <label>Run Out By / Fielder</label><input id="runoutBy" placeholder="e.g. Ravindra Jadeja">
+      <label>Assisted By (optional)</label><input id="assistedBy" placeholder="e.g. MS Dhoni (optional)">
+    </div>
+    <div class="actions">
+      <button class="primary" type="button" onclick="confirmWicket()">Confirm Wicket</button>
+      <button type="button" onclick="closeModal()">Cancel</button>
+    </div>
+  `);
+}
+function toggleRunout(){ $('runoutFields').classList.toggle('hidden', $('dismissal').value !== 'Run Out'); }
+function confirmWicket(){
+  const x = inn(), type = $('dismissal').value, slot = $('outWho').value, idx = x[slot], p = x.batters[idx];
+  const by = $('runoutBy')?.value.trim() || '', assist = $('assistedBy')?.value.trim() || '';
+  if(type === 'Run Out' && !by){ alert('Enter Run Out By / Fielder name.'); return; }
+  snapshot();
+  const bowler = currentBowler();
+  if(freeHitActive){
+    if(type === 'Run Out'){
+      p.out = true;
+      p.dismissal = `Run Out (by ${by}${assist?' • assisted by '+assist:''})`;
+      x.wickets++;
+      if(slot === 'striker') x.striker = -1; else x.non = -1;
+      x.deliveries.push({label:'RO(FH)', bowler:bowler?bowler.name:'', legal:true, isWicket:true});
+      showToast('Free Hit: Run Out counts!');
+    } else {
+      undoStack.pop();
+      showToast('Free Hit: Wicket not out! Batter safe.');
+    }
+    freeHitActive = false;
+    x.legal++; if(bowler) bowler.balls++;
+    closeModal();
+    if(x.legal >= match.overs * 6){
+      if(match.innings === 1){ onFirstInningsOversCompleted(); return; }
+      handleSecondInningsEnd(match.inningsData[0].runs, x.runs);
+      return;
+    }
+    if(x.legal % 6 === 0){ onOverCompleted(); return; }
+    render();
+    return;
+  }
+  p.out = true;
+  p.dismissal = type + (type==='Run Out' ? ` (by ${by}${assist?' • assisted by '+assist:''})` : ` (${bowler ? bowler.name : ''})`);
+  x.wickets++;
+  if(type !== 'Run Out' && type !== 'Retired Out' && bowler) bowler.w++;
+  if(slot === 'striker') x.striker = -1; else x.non = -1;
+  x.legal++; if(bowler) bowler.balls++;
+  playScoringEffect('W', type);
+  x.deliveries.push({label:'W', bowler:bowler?bowler.name:'', legal:true, isWicket:true});
+  closeModal();
+  if(x.legal >= match.overs * 6){
+    if(match.innings === 1){ onFirstInningsOversCompleted(); return; }
+    handleSecondInningsEnd(match.inningsData[0].runs, x.runs);
+    return;
+  }
+  if(x.legal % 6 === 0){ onOverCompleted(); return; }
+  render();
+}
+
+function allOut(){ if(!confirm('End innings as ALL OUT?')) return; snapshot(); inn().allOut = true; endInnings(true); }
+function onFirstInningsOversCompleted(){
+  const x = inn();
+  x.needsBowler = false;
+  x.inningsComplete = true;
+  swapInternal();
+  render();
+  const nextBatTeam = match.teams[match.bowl];
+  const nextBowlTeam = match.teams[match.bat];
+  const target = x.runs + 1;
+  openModal(`
+    <h2>1st Innings Complete (${x.runs}/${x.wickets})</h2>
+    <p class="notice">Target: <b>${target}</b> runs • Now <b>${esc(nextBatTeam)}</b> will bat.</p>
+    <p class="small muted">Back kelyavar scoring stop rahil. Continue karayche asel tar UNDO daba.</p>
+    <label>${esc(nextBatTeam)} — Opening Striker</label><input id="inn2Bat1" placeholder="e.g. Ruturaj Gaikwad">
+    <label>${esc(nextBatTeam)} — Opening Non-Striker</label><input id="inn2Bat2" placeholder="e.g. Devon Conway">
+    <label>${esc(nextBowlTeam)} — Opening Bowler</label><input id="inn2Bowl1" placeholder="e.g. Jasprit Bumrah">
+    <div class="actions">
+      <button class="primary" type="button" onclick="startSecondInnings()">Start 2nd Innings</button>
+      <button type="button" onclick="closeModal();showToast('Innings stopped. Use UNDO to continue.');">← Back</button>
+    </div>
+  `, true);
+}
+
+function endInnings(force=false){
+  if(!match) return;
+  if(!force && !confirm('End this innings?')) return;
+  if(match.innings === 1){
+    onFirstInningsOversCompleted();
+  } else {
+    handleSecondInningsEnd(match.inningsData[0].runs, inn().runs);
+  }
+}
+function startSecondInnings(){
+  const b1 = $('inn2Bat1').value.trim(), b2 = $('inn2Bat2').value.trim(), bw = $('inn2Bowl1').value.trim();
+  if(!b1 || !b2 || !bw){ alert('Enter both opening batters and opening bowler.'); return; }
+  match.innings = 2;
+  const oldBat = match.bat; match.bat = match.bowl; match.bowl = oldBat;
+  startInnings([b1,b2], bw);
+  closeModal(); render();
+}
+
+function buildOverEndScores(innObj, totalOvers){
+  const list = [];
+  if(!innObj || !Array.isArray(innObj.deliveries)) return list;
+  let legal = 0, runs = 0, wkts = 0, overNum = 0;
+  for(const d of innObj.deliveries){
+    const r = deliveryRuns(d);
+    runs += r;
+    if(d.isWicket) wkts++;
+    if(d.legal){
+      legal++;
+      if(legal % 6 === 0){
+        overNum++;
+        list.push({over: overNum, score: `${runs}/${wkts}`});
+      }
+    }
+  }
+  return list;
+}
+
+function buildBowlerOverMatrix(innObj, bowlerName, totalOvers){
+  const overs = Math.max(1, Number(totalOvers) || 20);
+  const cells = Array.from({length: overs}, () => []);
+  if(!innObj || !Array.isArray(innObj.deliveries)) return cells;
+  let legal = 0;
+  for(const d of innObj.deliveries){
+    const ovIdx = Math.min(overs - 1, Math.floor(legal / 6));
+    if(d.bowler === bowlerName){
+      cells[ovIdx].push(d.label);
+    }
+    if(d.legal) legal++;
+  }
+  return cells;
+}
+
+function buildInningsScoresheetHTML(m, innObj, innIdx){
+  if(!innObj) return '';
+  const batTeam = innIdx === 0
+    ? (m.inningsData.length > 1 ? m.teams[m.bowl] : m.teams[m.bat])
+    : m.teams[m.bat];
+  const bowlTeam = batTeam === m.teams.A ? m.teams.B : m.teams.A;
+  const ext = innObj.extras || {wide:0,nb:0,bye:0,lb:0};
+  const extTotal = (ext.wide||0)+(ext.nb||0)+(ext.bye||0)+(ext.lb||0);
+  const maxOv = Number(m.overs) || 20;
+  const limitOv = Number(m.maxBowlerOvers) || 4;
+
+  const batRows = Array.from({length: Math.max(11, (innObj.batters||[]).length)}, (_, i) => {
+    const p = (innObj.batters||[])[i];
+    if(!p) return `<tr><td class="num">${i+1}</td><td></td><td></td><td></td><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>`;
+    const parts = String(p.dismissal || 'Not out');
+    let howOut = parts, bowler = '';
+    const matchParen = parts.match(/^(.*?)\s*\((.*)\)$/);
+    if(matchParen){ howOut = matchParen[1]; bowler = matchParen[2]; }
+    return `<tr>
+      <td class="num">${i+1}</td>
+      <td><b>${esc(p.name)}</b></td>
+      <td>${esc(howOut)}</td>
+      <td>${esc(bowler)}</td>
+      <td class="num">${p.r ?? 0}</td>
+      <td class="num">${p.b ?? 0}</td>
+      <td class="num">${p.f4 ?? 0}</td>
+      <td class="num">${p.f6 ?? 0}</td>
+    </tr>`;
+  }).join('');
+
+  const fow = [];
+  let rAcc = 0, wAcc = 0, bAcc = 0;
+  for(const d of (innObj.deliveries||[])){
+    rAcc += deliveryRuns(d);
+    if(d.legal) bAcc++;
+    if(d.isWicket){
+      wAcc++;
+      fow.push(`${wAcc}-${rAcc} (${overText(bAcc)})`);
+    }
+  }
+
+  const bowlRows = (innObj.bowlers||[]).map(bw => {
+    const matrix = buildBowlerOverMatrix(innObj, bw.name, maxOv);
+    const ovCells = matrix.slice(0, Math.min(maxOv, 10)).map(arr => `<td class="balls">${esc(arr.join(' '))}</td>`).join('');
+    return `<tr>
+      <td><b>${esc(bw.name)}</b></td>
+      ${ovCells}
+      <td class="num">${bw.wide ?? 0}</td>
+      <td class="num">${bw.nb ?? 0}</td>
+      <td class="num">${overText(bw.balls)}</td>
+      <td class="num">${computeMaidens(innObj, bw.name)}</td>
+      <td class="num">${bw.r ?? 0}</td>
+      <td class="num"><b>${bw.w ?? 0}</b></td>
+    </tr>`;
+  }).join('');
+
+  const overEnd = buildOverEndScores(innObj, maxOv);
+  const overEndCells = Array.from({length: maxOv}, (_, i) => {
+    const hit = overEnd.find(o => o.over === i + 1);
+    return `<div class="oe-cell"><div class="oe-num">Ov ${i+1}</div><div class="oe-val">${hit ? esc(hit.score) : '-'}</div></div>`;
+  }).join('');
+
+  return `
+    <div class="sheet-page">
+      <div class="sheet-top">
+        <div>
+          <div class="sheet-title">Match Scoresheet — Innings ${innIdx + 1}</div>
+          <div class="sheet-sub"><b>${esc(batTeam)}</b> batting v <b>${esc(bowlTeam)}</b> • ${maxOv} overs per innings • Max ${limitOv} overs per bowler</div>
+        </div>
+        <div class="sheet-meta">${esc(m.created || new Date().toLocaleString('en-IN'))}</div>
+      </div>
+
+      <table class="sheet-tbl">
+        <thead>
+          <tr>
+            <th style="width:34px">#</th>
+            <th>Batter</th>
+            <th>How out</th>
+            <th>Bowler</th>
+            <th style="width:42px">R</th>
+            <th style="width:42px">B</th>
+            <th style="width:42px">4s</th>
+            <th style="width:42px">6s</th>
+          </tr>
+        </thead>
+        <tbody>${batRows}</tbody>
+      </table>
+
+      <div class="sheet-strip">
+        <div><b>Byes:</b> ${ext.bye||0}</div>
+        <div><b>Leg byes:</b> ${ext.lb||0}</div>
+        <div><b>Wides:</b> ${ext.wide||0}</div>
+        <div><b>No-balls:</b> ${ext.nb||0}</div>
+        <div><b>Extras:</b> ${extTotal}</div>
+        <div><b>TOTAL:</b> ${innObj.runs}/${innObj.wickets} in ${overText(innObj.legal)} ov</div>
+      </div>
+
+      <div class="sheet-fow">
+        <b>Fall of wickets:</b> ${fow.length ? esc(fow.join('  •  ')) : 'No wickets fallen'}
+      </div>
+
+      <table class="sheet-tbl" style="margin-top:8px">
+        <thead>
+          <tr>
+            <th>Bowler</th>
+            ${Array.from({length: Math.min(maxOv, 10)}, (_, i) => `<th>Ov ${i+1}</th>`).join('')}
+            <th>Wd</th>
+            <th>NB</th>
+            <th>O</th>
+            <th>M</th>
+            <th>R</th>
+            <th>W</th>
+          </tr>
+        </thead>
+        <tbody>${bowlRows || '<tr><td colspan="16">No bowling data</td></tr>'}</tbody>
+      </table>
+
+      <div class="sheet-sec-lbl">Score / wickets at the end of each over</div>
+      <div class="oe-grid">${overEndCells}</div>
+    </div>
+  `;
+}
+
+function openOfficialScoresheetModal(result, snapshotMatch){
+  const m = snapshotMatch || match;
+  if(!m) return;
+  const pages = (m.inningsData || []).map((innObj, idx) => buildInningsScoresheetHTML(m, innObj, idx)).join('');
+  const potm = computePlayerOfMatch(m);
+  window.__lastScoresheetHTML = `<!doctype html><html><head><meta charset="utf-8"><title>GullyPulse</title><style>
+    body{font-family:Arial,sans-serif;margin:16px;color:#111;background:#fff}
+    .hdr{border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:flex-end}
+    .sheet-page{page-break-after:always;margin-bottom:20px}
+    .sheet-top{display:flex;justify-content:space-between;gap:12px;margin-bottom:8px}
+    .sheet-title{font-size:18px;font-weight:800}
+    .sheet-sub,.sheet-meta{font-size:12px;color:#333}
+    .sheet-tbl{width:100%;border-collapse:collapse;font-size:11px}
+    .sheet-tbl th,.sheet-tbl td{border:1px solid #333;padding:4px 6px}
+    .sheet-tbl th{background:#eef2f7;text-align:left}
+    .sheet-tbl .num{text-align:right}
+    .sheet-tbl .balls{font-size:10px;max-width:72px;word-break:break-word}
+    .sheet-strip{display:flex;flex-wrap:wrap;gap:12px;border:1px solid #333;border-top:0;padding:6px 8px;font-size:12px;background:#f8fafc}
+    .sheet-fow{border:1px solid #333;border-top:0;padding:6px 8px;font-size:11px}
+    .sheet-sec-lbl{font-size:12px;font-weight:700;margin:10px 0 4px}
+    .oe-grid{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));border-top:1px solid #333;border-left:1px solid #333}
+    .oe-cell{border-right:1px solid #333;border-bottom:1px solid #333;padding:4px;text-align:center;font-size:10px}
+    .oe-val{font-weight:700;margin-top:2px}
+  
+@media print{
+  header, nav, .perm-back-btn, .toast, #fxOverlay, .ballgrid, .actions { display:none !important; }
+  body { background:#fff !important; color:#000 !important; }
+  .card, .modalbox, .broadcast-card { background:#fff !important; color:#000 !important; border:1px solid #333 !important; box-shadow:none !important; }
+}
+
+</style></head><body>
+    <div class="hdr">
+      <div><h2 style="margin:0">${esc(m.teams.A)} vs ${esc(m.teams.B)}</h2><div style="font-size:12px">Result: <b>${esc(result || m.result || 'In Progress')}</b></div></div>
+      <div style="text-align:right"><div style="font-size:11px">GullyPulse Official Sheet</div>${(potm && potm.name !== '-') ? `<div style="margin-top:4px;padding:4px 10px;border:1px solid #b45309;background:#fef3c7;color:#78350f;border-radius:6px;font-size:12px;font-weight:700">🏆 POTM: ${esc(potm.name)} (${potm.r}R, ${potm.w}W)</div>` : ''}</div>
+    </div>
+    ${pages}
+  </body></html>`;
+
+  const safeName = `${m.teams.A}-vs-${m.teams.B}-scoresheet.html`.toLowerCase().replace(/[^a-z0-9.-]+/g,'-');
+  
+  const potmBanner = (potm && potm.name !== '-') ? `<div class="sheet-potm-box"><div><span class="bc-potm-lbl" style="color:#fde68a">Player of the Match</span><b style="font-size:16px;color:#fff">🏆 ${esc(potm.name)}</b></div><span class="bc-potm-chip">${potm.r} Runs • ${potm.w} Wickets</span></div>` : '';
+  openModal(`
+    <h2>Official Match Scoresheet</h2>
+    <p class="notice"><b>${esc(result || m.result || 'Match Completed')}</b></p>
+    ${potmBanner}
+    <div class="actions" style="margin-bottom:10px">
+      <button class="primary" type="button" onclick="downloadOfficialScoresheet('${safeName}')">Export Scoresheet (.HTML)</button>
+      <button type="button" onclick="printOfficialScoresheet()">Print / Save PDF</button>
+      <button type="button" onclick="closeModal();">Close</button><button type="button" onclick="closeModal();goHome();">Done &amp; Home</button>
+    </div>
+    <div style="background:#fff;color:#111;border-radius:12px;padding:10px;max-height:360px;overflow:auto;font-size:11px">
+      <style>
+        .sheet-page{margin-bottom:14px}
+        .sheet-top{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+        .sheet-title{font-size:14px;font-weight:800}
+        .sheet-sub,.sheet-meta{font-size:11px;color:#333}
+        .sheet-tbl{width:100%;border-collapse:collapse;font-size:10px}
+        .sheet-tbl th,.sheet-tbl td{border:1px solid #333;padding:3px 4px}
+        .sheet-tbl th{background:#eef2f7;text-align:left}
+        .sheet-tbl .num{text-align:right}
+        .sheet-strip{display:flex;flex-wrap:wrap;gap:8px;border:1px solid #333;border-top:0;padding:5px 6px;font-size:10px;background:#f8fafc}
+        .sheet-fow{border:1px solid #333;border-top:0;padding:5px 6px;font-size:10px}
+        .sheet-sec-lbl{font-size:11px;font-weight:700;margin:8px 0 4px}
+        .oe-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid #333;border-left:1px solid #333}
+        .oe-cell{border-right:1px solid #333;border-bottom:1px solid #333;padding:3px;text-align:center;font-size:9px}
+        .oe-val{font-weight:700}
+      
+@media print{
+  header, nav, .perm-back-btn, .toast, #fxOverlay, .ballgrid, .actions { display:none !important; }
+  body { background:#fff !important; color:#000 !important; }
+  .card, .modalbox, .broadcast-card { background:#fff !important; color:#000 !important; border:1px solid #333 !important; box-shadow:none !important; }
+}
+
+</style>
+      ${pages}
+    </div>
+  `, true);
+}
+
+function downloadOfficialScoresheet(filename){
+  const html = window.__lastScoresheetHTML || '';
+  if(!html) return;
+  const blob = new Blob([html], {type:'text/html;charset=utf-8'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename || 'official-scoresheet.html';
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('Official scoresheet downloaded.');
+}
+
+function printOfficialScoresheet(){
+  const html = window.__lastScoresheetHTML || '';
+  if(!html) return;
+  const w = window.open('', '_blank');
+  if(!w){ window.print(); return; }
+  w.document.write(html);
+  w.document.close();
+  w.focus();
+  w.print();
+}
+
+function formatOfficialMatchReport(matchObj, innObj, isFinalResult){
+  return (matchObj || match)?.teams ? `${(matchObj||match).teams.A} vs ${(matchObj||match).teams.B} — ${isFinalResult||''}` : '';
+}
+function downloadOfficialMatchReport(){
+  downloadOfficialScoresheet('official-scoresheet.html');
+}
+function openMatchEndModal(result, snapshotMatch){
+  openOfficialScoresheetModal(result, snapshotMatch);
+}
+
+
+let superOverState = null;
+
+function isSuperOverEnabled(){
+  return localStorage.getItem('boundarySuperOverOnTie') !== 'false';
+}
+function toggleSuperOverSetting(){
+  const next = !isSuperOverEnabled();
+  localStorage.setItem('boundarySuperOverOnTie', next ? 'true' : 'false');
+  if($('settingsSuperOverBtn')) $('settingsSuperOverBtn').textContent = next ? 'ON' : 'OFF';
+  showSettingsInfo(`Super Over on Tie: ${next ? 'ON' : 'OFF'}.`);
+  showToast(next ? 'Super Over on Tie ON' : 'Super Over on Tie OFF');
+}
+
+function handleSecondInningsEnd(r1, r2){
+  if(r2 > r1){
+    const suffix = superOverState ? ' (Super Over)' : '';
+    finishMatch(match.teams[match.bat] + ' won' + suffix);
+    return;
+  }
+  if(r1 > r2){
+    const suffix = superOverState ? ' (Super Over)' : '';
+    finishMatch(match.teams[match.bowl] + ' won by ' + (r1 - r2) + ' runs' + suffix);
+    return;
+  }
+  // Tie case
+  if(isSuperOverEnabled()){
+    openSuperOverTieModal(r1);
+  } else {
+    finishMatch(superOverState ? 'Super Over Tied' : 'Match Tied');
+  }
+}
+
+function openSuperOverTieModal(tiedScore){
+  const isSO = Boolean(superOverState);
+  openModal(`
+    <h2>${isSO ? 'Super Over Tied!' : 'Match Tied!'}</h2>
+    <p class="notice">Scores level at <b>${tiedScore}</b> runs.</p>
+    <p class="small muted">Super Over (1 over per side) khelaycha ka Match Tied declare karaycha?</p>
+    <div class="actions">
+      <button class="primary" type="button" onclick="openSuperOverSetupModal()">Start Super Over</button>
+      <button type="button" onclick="finishMatch('${isSO ? 'Super Over Tied' : 'Match Tied'}')">Declare Tied</button>
+    </div>
+  `, true);
+}
+
+function openSuperOverSetupModal(){
+  const soNum = (superOverState ? superOverState.count : 0) + 1;
+  const batTeam = match.teams[match.bat];
+  const bowlTeam = match.teams[match.bowl];
+  openModal(`
+    <h2>Super Over #${soNum} Setup</h2>
+    <p class="small muted">1 over per side • Target: <b>${inn().runs + 1}</b> runs in 2nd SO innings.</p>
+    <label>${esc(batTeam)} — Striker</label>
+    <input id="soBat1" placeholder="e.g. Virat Kohli">
+    <label>${esc(batTeam)} — Non-Striker</label>
+    <input id="soBat2" placeholder="e.g. Suryakumar Yadav">
+    <label>${esc(bowlTeam)} — Bowler</label>
+    <input id="soBowl1" placeholder="e.g. Jasprit Bumrah">
+    <div class="actions">
+      <button class="primary" type="button" onclick="startSuperOver()">Start Super Over</button>
+      <button type="button" onclick="finishMatch('Match Tied')">Declare Tied</button>
+    </div>
+  `, true);
+}
+
+function startSuperOver(){
+  const b1 = ($('soBat1')?.value || '').trim();
+  const b2 = ($('soBat2')?.value || '').trim();
+  const bw = ($('soBowl1')?.value || '').trim();
+  if(!b1 || !b2 || !bw){ alert('Enter both batters and bowler for Super Over.'); return; }
+  snapshot();
+  superOverState = { count: (superOverState ? superOverState.count : 0) + 1, active: true };
+  match.overs = 1;
+  match.maxBowlerOvers = 1;
+  match.innings = 1;
+  match.inningsData = [];
+  startInnings([b1, b2], bw);
+  closeModal();
+  playSoundFX(4); showToast(`Super Over #${superOverState.count} started!`);
+  render();
+}
+
+
+function checkAutoBackupReminder(){
+  try{
+    const hist = JSON.parse(localStorage.getItem('boundaryHistory') || '[]');
+    const dismissedAt = Number(localStorage.getItem('boundaryBackupReminderDismissed') || '0');
+    const now = Date.now();
+    if(now - dismissedAt < 12 * 3600 * 1000) return;
+    let bytes = 0;
+    for(let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i) || '';
+      const v = localStorage.getItem(k) || '';
+      bytes += (k.length + v.length) * 2;
+    }
+    const pct = (bytes / (5 * 1024 * 1024)) * 100;
+    if(hist.length >= 10 || pct >= 70){
+      localStorage.setItem('boundaryBackupReminderDismissed', String(now));
+      showToast(`Backup tip: ${hist.length} matches saved (${pct.toFixed(0)}%). Settings madhun Export kara.`);
+    }
+  }catch(e){}
+}
+
+function finishMatch(result){
+  if(!match || !match.teams) return;
+  match.result = result;
+  match.ended = true;
+  if(match.current) match.current.inningsComplete = true;
+  const snap = JSON.parse(JSON.stringify(match));
+  const hist = JSON.parse(localStorage.getItem('boundaryHistory') || '[]');
+  hist.unshift({id:Date.now()+'-'+Math.random().toString(36).slice(2,7), teams:match.teams.A+' vs '+match.teams.B, result, date:new Date().toLocaleString('en-IN'), sheetData:snap});
+  localStorage.setItem('boundaryHistory', JSON.stringify(hist.slice(0,30)));
+  clearActiveMatchState();
+  checkAutoBackupReminder();
+  if($('score')) $('score').textContent = (match.current ? `${match.current.runs}/${match.current.wickets}` : '');
+  if($('targetLine')) $('targetLine').textContent = result;
+  document.querySelectorAll('.scorebtn').forEach(btn => btn.disabled = true);
+  if(!/tied/i.test(result)) playScoringEffect('WIN', result);
+  openMatchEndModal(result, snap);
+}
+function undo(){ if(!undoStack.length){ alert('Nothing to undo.'); return; } match = JSON.parse(undoStack.pop()); closeModal(); render(); }
+
+function isFxEnabled(){ return localStorage.getItem('boundaryFxEnabled') === 'true'; }
+function toggleFxSetting(){
+  const next = !isFxEnabled();
+  localStorage.setItem('boundaryFxEnabled', next ? 'true' : 'false');
+  if($('settingsFxBtn')) $('settingsFxBtn').textContent = next ? 'ON' : 'OFF';
+  if(next) playSoundFX(4); showToast(next ? 'Sound & Haptic FX ON' : 'Sound & Haptic FX OFF');
+}
+
+function getCurrentPowerplayLabel(m, x){
+  if(!m || !x) return '';
+  const ov = Math.floor(x.legal / 6);
+  const total = Number(m.overs) || 20;
+  if(total <= 6 && ov < 2) return 'PP1';
+  if(total >= 10 && ov < Math.min(6, Math.ceil(total * 0.3))) return 'POWERPLAY';
+  return '';
+}
+
+function openTimelineModal(){
+  if(!match || !inn()){ alert('Start a match first.'); return; }
+  const x = inn();
+  let legal = 0, overRuns = 0, overWkts = 0, overBalls = [];
+  const oversList = [];
+  for(const d of (x.deliveries || [])){
+    overRuns += deliveryRuns(d);
+    if(d.isWicket) overWkts++;
+    overBalls.push(d.label);
+    if(d.legal){
+      legal++;
+      if(legal % 6 === 0){
+        oversList.push({ov: legal/6, r: overRuns, w: overWkts, b: overBalls.join(' ')});
+        overRuns = 0; overWkts = 0; overBalls = [];
+      }
+    }
+  }
+  if(overBalls.length){
+    oversList.push({ov: Math.floor(legal/6) + 1, r: overRuns, w: overWkts, b: overBalls.join(' ')});
+  }
+  const rows = oversList.length
+    ? oversList.reverse().map(o => `<div class="tl-row"><div><b>Ov ${o.ov}</b> • <span class="muted">${esc(o.b)}</span></div><span class="pill">${o.r} runs${o.w?` • ${o.w}W`:''}</span></div>`).join('')
+    : '<p class="muted small">No deliveries bowled yet.</p>';
+  openModal(`<h2>Over &amp; Ball Timeline</h2><div>${rows}</div><div class="actions"><button type="button" onclick="closeModal()">← Back</button></div>`);
+}
+
+function computePlayerOfMatch(m){
+  const scores = {};
+  const add = (name, pts, note) => {
+    if(!name) return;
+    if(!scores[name]) scores[name] = {name, pts:0, r:0, w:0};
+    scores[name].pts += pts;
+    if(note === 'r') scores[name].r = pts;
+    if(note === 'w') scores[name].w++;
+  };
+  for(const innObj of (m.inningsData || [])){
+    for(const b of (innObj.batters || [])){
+      if(!scores[b.name]) scores[b.name] = {name:b.name, pts:0, r:0, w:0};
+      scores[b.name].r += Number(b.r || 0);
+      scores[b.name].pts += Number(b.r || 0) + Number(b.f4 || 0) * 1 + Number(b.f6 || 0) * 2;
+    }
+    for(const bw of (innObj.bowlers || [])){
+      if(!scores[bw.name]) scores[bw.name] = {name:bw.name, pts:0, r:0, w:0};
+      scores[bw.name].w += Number(bw.w || 0);
+      scores[bw.name].pts += Number(bw.w || 0) * 22;
+    }
+  }
+  const sorted = Object.values(scores).sort((a,b) => b.pts - a.pts);
+  return sorted[0] || {name:'-', r:0, w:0, pts:0};
+}
+
+
+function buildWhatsAppSummary(snapshotMatch){
+  const m = snapshotMatch || match;
+  if(!m || !m.inningsData || !m.inningsData.length) return '';
+  const i1 = m.inningsData[0];
+  const i2 = m.inningsData[1];
+  const t1 = m.inningsData.length > 1 ? m.teams[m.bowl] : m.teams[m.bat];
+  const t2 = m.teams[m.bat];
+  const potm = computePlayerOfMatch(m);
+  const lines = [
+    `🏏 *${m.teams.A} vs ${m.teams.B}*`,
+    m.result ? `🏆 *${m.result}*` : '🔴 *LIVE MATCH*',
+    '──────────────',
+    `• 1st Inn (${t1}): *${i1.runs}/${i1.wickets}* (${overText(i1.legal)} ov)`,
+  ];
+  if(i2) lines.push(`• 2nd Inn (${t2}): *${i2.runs}/${i2.wickets}* (${overText(i2.legal)} ov)`);
+  if(potm && potm.name !== '-'){
+    lines.push('──────────────');
+    lines.push(`🏅 *POTM:* *${potm.name}* (${potm.r}R, ${potm.w}W)`);
+  }
+  return lines.join('\n');
+}
+function copyWhatsAppSummary(snapshotMatch){
+  const txt = buildWhatsAppSummary(snapshotMatch);
+  if(!txt){ showToast('Match summary available nahi.'); return; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(()=>showToast('WhatsApp summary copied!')).catch(()=>fallbackCopy(txt));
+  } else {
+    fallbackCopy(txt);
+  }
+}
+function fallbackCopy(txt){
+  const ta = document.createElement('textarea');
+  ta.value = txt; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); showToast('WhatsApp summary copied!'); }catch(e){ showToast('Copy failed.'); }
+  ta.remove();
+}
+function shareWhatsAppDirect(snapshotMatch){
+  const txt = buildWhatsAppSummary(snapshotMatch);
+  if(!txt) return;
+  copyWhatsAppSummary(snapshotMatch);
+  const url = 'https://wa.me/?text=' + encodeURIComponent(txt);
+  window.open(url, '_blank', 'noopener');
+}
+
+function openBroadcastCardModal(snapshotMatch){
+  const m = snapshotMatch || match;
+  if(!m || !m.inningsData || !m.inningsData.length){ alert('No match data available.'); return; }
+  const potm = computePlayerOfMatch(m);
+  const i1 = m.inningsData[0];
+  const i2 = m.inningsData[1];
+  const soBadge = (typeof superOverState !== 'undefined' && superOverState) ? ` • SO${superOverState.count || 1}` : '';
+  const html = `
+    <div class="broadcast-card" id="broadcastCardBox">
+      <div class="bc-hdr">
+        <div>
+          <div class="bc-title">${esc(m.teams.A)} vs ${esc(m.teams.B)}</div>
+          <div class="small muted">${esc(m.created || '')}${soBadge}</div>
+        </div>
+        <span class="pill">FINAL</span>
+      </div>
+      <div class="bc-res">${esc(m.result || 'Match in progress')}</div>
+      <div class="bc-grid">
+        <div class="bc-box">
+          <div class="small muted">1st Innings</div>
+          <div style="font-size:22px;font-weight:800">${i1.runs}/${i1.wickets} <span class="small muted">(${overText(i1.legal)})</span></div>
+        </div>
+        <div class="bc-box">
+          <div class="small muted">${i2 ? '2nd Innings' : 'Overs'}</div>
+          <div style="font-size:22px;font-weight:800">${i2 ? `${i2.runs}/${i2.wickets} <span class="small muted">(${overText(i2.legal)})</span>` : `${m.overs} ov`}</div>
+        </div>
+      </div>
+      <div class="bc-potm">
+        <div>
+          <span class="bc-potm-lbl">Player of the Match</span>
+          <div class="bc-potm-val">🏆 ${esc(potm.name)}</div>
+        </div>
+        <span class="bc-potm-chip">${potm.r}R • ${potm.w}W</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="primary" type="button" onclick="copyWhatsAppSummary()">Copy WhatsApp</button>
+      <button type="button" onclick="shareWhatsAppDirect()">Share WhatsApp</button>
+      <button class="primary" type="button" onclick="exportBroadcastCardPNG('${esc(m.teams.A)} vs ${esc(m.teams.B)}','${esc(m.result||'Match in progress')}','${i1.runs}/${i1.wickets} (${overText(i1.legal)})','${i2 ? `${i2.runs}/${i2.wickets} (${overText(i2.legal)})` : `${m.overs} ov`}','${esc(potm.name)}  •  ${potm.r}R, ${potm.w}W')">Download PNG</button>
+      <button type="button" onclick="window.print()">Print / Share Card</button>
+      <button type="button" onclick="closeModal()">← Back</button>
+    </div>`;
+  openModal(html);
+}
+
+function openScorecardModal(){
+  if(!match || !inn()){ alert('Start a match first to view scorecard.'); return; }
+  const x = inn();
+  const batRows = x.batters.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.r}</td><td>${p.b}</td><td>${p.f4}</td><td>${p.f6}</td><td>${sr(p)}</td><td>${esc(p.dismissal)}</td></tr>`).join('');
+  const bowlRows = x.bowlers.map(p=>`<tr><td>${esc(p.name)}</td><td>${overText(p.balls)}</td><td>${p.r}</td><td>${p.w}</td><td>${econ(p)}</td><td>${p.wide}</td><td>${p.nb}</td></tr>`).join('');
+  openModal(`
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,#15803d,#166534);color:#fff;margin-bottom:12px">
+      <div style="display:flex;align-items:center;gap:8px;min-width:0">
+        <button type="button" onclick="closeModal()" style="min-height:32px;padding:4px 9px;border-radius:8px;background:rgba(0,0,0,.25);border:0;color:#fff">←</button>
+        <span style="font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(match.teams.A)} v/s ${esc(match.teams.B)}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button type="button" onclick="openAnalysisModal()" style="min-height:32px;padding:4px 9px;border-radius:8px;background:rgba(0,0,0,.25);border:0;color:#fff;font-size:12px">📈</button>
+        <span style="background:#fff;color:#14532d;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800">1:3</span>
+      </div>
+    </div>
+    <h3>Batting Scorecard</h3>
+    <table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th><th>Status</th></tr>${batRows}</table>
+    <p class="small muted">Extras: W ${x.extras.wide} • NB ${x.extras.nb} • B ${x.extras.bye} • LB ${x.extras.lb}</p>
+    <h3>Bowling Scorecard</h3>
+    <table><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th><th>Wd</th><th>NB</th></tr>${bowlRows}</table>
+    <div class="actions"><button type="button" onclick="closeModal()">← Back</button></div>
+  `);
+}
+
+function buildOverSeries(innObj){
+  if(!innObj) return [0];
+  const overs = [0];
+  let cum = 0, legal = 0, overRuns = 0;
+  for(const d of innObj.deliveries){
+    overRuns += deliveryRuns(d);
+    if(d.legal){
+      legal++;
+      if(legal % 6 === 0){ cum += overRuns; overs.push(cum); overRuns = 0; }
+    }
+  }
+  if(legal % 6 !== 0) overs.push(cum + overRuns);
+  return overs;
+}
+
+function smoothCurvePath(pts){
+  if(!pts.length) return '';
+  if(pts.length === 1) return `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  let d = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+  for(let i = 0; i < pts.length - 1; i++){
+    const p0 = pts[i === 0 ? i : i - 1];
+    const p1 = pts[i];
+    const p2 = pts[i + 1];
+    const p3 = pts[i + 2 < pts.length ? i + 2 : i + 1];
+    const cp1x = p1.x + (p2.x - p0.x) / 6;
+    const cp1y = p1.y + (p2.y - p0.y) / 6;
+    const cp2x = p2.x - (p3.x - p1.x) / 6;
+    const cp2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return d;
+}
+
+function openAnalysisModal(tab='worm'){
+  if(!match || !inn()){ alert('Start a match first to view analysis.'); return; }
+  const s1 = buildOverSeries(match.inningsData[0]);
+  const s2 = match.inningsData[1] ? buildOverSeries(match.inningsData[1]) : null;
+  const maxOvers = Math.max(match.overs, s1.length - 1, s2 ? s2.length - 1 : 0, 1);
+
+  const series1 = tab === 'worm' ? s1 : [0, ...s1.slice(1).map((v,i)=>Number((v/(i+1)).toFixed(2)))];
+  const series2 = s2 ? (tab === 'worm' ? s2 : [0, ...s2.slice(1).map((v,i)=>Number((v/(i+1)).toFixed(2)))]) : null;
+
+  const rawMax = Math.max(tab === 'worm' ? 10 : 6, ...series1, ...(series2 || []));
+  const step = tab === 'worm' ? Math.max(10, Math.ceil(rawMax / 4 / 10) * 10) : Math.max(3, Math.ceil(rawMax / 5 / 3) * 3);
+  const maxY = Math.max(step * 4, Math.ceil(rawMax / step) * step);
+
+  const W = 520, H = 260, left = 54, right = 18, top = 16, bottom = 46;
+  const plotW = W - left - right;
+  const plotH = H - top - bottom;
+
+  const toCoords = arr => arr.map((v,i)=>{
+    const x = left + (i / maxOvers) * plotW;
+    const y = top + plotH - (v / maxY) * plotH;
+    return {x, y, v, ov: i};
+  });
+
+  const c1 = toCoords(series1);
+  const c2 = series2 ? toCoords(series2) : null;
+  const path1 = smoothCurvePath(c1);
+  const path2 = c2 ? smoothCurvePath(c2) : '';
+
+  const yTicks = [];
+  for(let v = 0; v <= maxY; v += step){
+    const y = top + plotH - (v / maxY) * plotH;
+    yTicks.push(`
+      <line x1="${left}" y1="${y.toFixed(1)}" x2="${W - right}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1"/>
+      <text x="${left - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="12" font-weight="700" fill="#1e293b">${v}</text>
+    `);
+  }
+
+  const xStep = Math.max(1, Math.ceil(maxOvers / 6));
+  const xTicks = [];
+  for(let ov = 0; ov <= maxOvers; ov += xStep){
+    const x = left + (ov / maxOvers) * plotW;
+    xTicks.push(`
+      <line x1="${x.toFixed(1)}" y1="${top + plotH}" x2="${x.toFixed(1)}" y2="${top + plotH + 5}" stroke="#64748b" stroke-width="1.2"/>
+      <text x="${x.toFixed(1)}" y="${top + plotH + 20}" text-anchor="middle" font-size="12" font-weight="700" fill="#1e293b">${ov}</text>
+    `);
+  }
+
+  const last1 = c1[c1.length - 1];
+  const last2 = c2 && c2.length ? c2[c2.length - 1] : null;
+  const yLabel = tab === 'worm' ? 'Runs' : 'Run Rate';
+
+  openModal(`
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:linear-gradient(90deg,#15803d,#166534);color:#fff;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:8px">
+        <button type="button" onclick="closeModal()" style="min-height:32px;padding:4px 9px;border-radius:8px;background:rgba(0,0,0,.25);border:0;color:#fff">←</button>
+        <span style="font-weight:800;font-size:15px">Analysis</span>
+      </div>
+      <button type="button" onclick="openScorecardModal()" style="min-height:30px;padding:3px 9px;border-radius:999px;background:#fff;border:0;color:#14532d;font-size:11px;font-weight:800">1:3</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button type="button" class="${tab==='worm'?'primary':''}" onclick="openAnalysisModal('worm')">Worm</button>
+      <button type="button" class="${tab==='rr'?'primary':''}" onclick="openAnalysisModal('rr')">Run rate</button>
+    </div>
+    <div style="background:#f8fafc;color:#0f172a;border-radius:14px;padding:10px;border:1px solid #cbd5e1">
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">
+        ${yTicks.join('')}
+        ${xTicks.join('')}
+        <line x1="${left}" y1="${top}" x2="${left}" y2="${top + plotH}" stroke="#475569" stroke-width="1.6"/>
+        <line x1="${left}" y1="${top + plotH}" x2="${W - right}" y2="${top + plotH}" stroke="#475569" stroke-width="1.6"/>
+        <path d="${path1}" fill="none" stroke="#94a3b8" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        ${path2 ? `<path d="${path2}" fill="none" stroke="#22d3ee" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+        ${last1 ? `<circle cx="${last1.x.toFixed(1)}" cy="${last1.y.toFixed(1)}" r="5.5" fill="#fff" stroke="#64748b" stroke-width="3"/>` : ''}
+        ${last2 ? `<circle cx="${last2.x.toFixed(1)}" cy="${last2.y.toFixed(1)}" r="5.5" fill="#fff" stroke="#06b6d4" stroke-width="3"/>` : ''}
+        <text x="16" y="${(top + plotH / 2).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a" transform="rotate(-90 16 ${(top + plotH / 2).toFixed(1)})">${yLabel}</text>
+        <text x="${(left + plotW / 2).toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">Overs</text>
+      </svg>
+      <div class="small" style="display:flex;gap:16px;justify-content:center;margin-top:6px;color:#0f172a;font-weight:800">
+        <span><span style="color:#64748b">■</span> ${esc(match.teams.A)}</span>
+        ${s2 ? `<span><span style="color:#06b6d4">■</span> ${esc(match.teams.B)}</span>` : ''}
+      </div>
+    </div>
+    <div class="actions"><button type="button" onclick="closeModal()">← Back</button></div>
+  `);
+}
+function sr(p){ return p.b ? ((p.r/p.b)*100).toFixed(2) : '0.00'; }
+function econ(b){ return b.balls ? (b.r/(b.balls/6)).toFixed(2) : '0.00'; }
+
+function renderThisOver(x){
+  const legalCount = x.legal;
+  const startLegal = Math.floor((legalCount === 0 ? 0 : (legalCount - 1) / 6)) * 6;
+  let seenLegal = 0, pills = [];
+  for(const d of x.deliveries){
+    if(seenLegal >= startLegal && (legalCount % 6 !== 0 || seenLegal > startLegal)){
+      const cls = d.isWicket ? 'bw' : (d.isBoundary ? 'b4' : (d.isExtra ? 'be' : ''));
+      pills.push(`<span class="mini-ball ${cls}">${esc(d.label)}</span>`);
+    }
+    if(d.legal) seenLegal++;
+  }
+  $('thisOverStrip').innerHTML = `<span class="mini-over-lbl">This over:</span>` + (pills.length ? pills.join('') : '<span class="muted small">-</span>');
+}
+
+
+const ACTIVE_MATCH_KEY = 'boundaryActiveMatchV41';
+
+function saveActiveMatchState(){
+  try{
+    if(!match || !match.current || match.result){
+      return;
+    }
+    const payload = {
+      match,
+      undoStack: (undoStack || []).slice(-20),
+      superOverState: superOverState || null,
+      freeHitActive: Boolean(freeHitActive),
+      savedAt: new Date().toLocaleString('en-IN')
+    };
+    localStorage.setItem(ACTIVE_MATCH_KEY, JSON.stringify(payload));
+    renderResumeMatchBox();
+  }catch(e){}
+}
+
+function clearActiveMatchState(){
+  try{ localStorage.removeItem(ACTIVE_MATCH_KEY); }catch(e){}
+  renderResumeMatchBox();
+}
+
+function getSavedActiveMatch(){
+  try{
+    const raw = localStorage.getItem(ACTIVE_MATCH_KEY);
+    if(!raw) return null;
+    const d = JSON.parse(raw);
+    if(!d || !d.match || !d.match.current || d.match.result) return null;
+    return d;
+  }catch(e){ return null; }
+}
+
+function renderResumeMatchBox(){
+  const box = $('resumeMatchBox');
+  if(!box) return;
+  const saved = getSavedActiveMatch();
+  if(!saved){
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    return;
+  }
+  const m = saved.match;
+  const x = m.current;
+  const batTeam = m.teams[m.bat];
+  const soTag = saved.superOverState ? ` • SO${saved.superOverState.count || 1}` : '';
+  box.classList.remove('hidden');
+  box.innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div>
+        <div class="badge" style="margin-bottom:6px">RESUME MATCH${soTag}</div>
+        <div class="name">${esc(m.teams.A)} vs ${esc(m.teams.B)}</div>
+        <div class="small muted">${esc(batTeam)} ${x.runs}/${x.wickets} (${overText(x.legal)}/${m.overs} ov) • ${esc(saved.savedAt || '')}</div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="primary" type="button" onclick="resumeSavedMatch()">Resume</button>
+        <button type="button" class="warn" onclick="discardSavedMatch()">Discard</button>
+      </div>
+    </div>
+  `;
+}
+
+function resumeSavedMatch(){
+  const saved = getSavedActiveMatch();
+  if(!saved){ showToast('Kontihi unfinished match sapadli nahi.'); return; }
+  match = saved.match;
+  undoStack = Array.isArray(saved.undoStack) ? saved.undoStack : [];
+  superOverState = saved.superOverState || null;
+  freeHitActive = Boolean(saved.freeHitActive);
+  show('live');
+  render();
+  showToast('Match resume zali!');
+}
+
+function discardSavedMatch(){
+  if(!confirm('Saved unfinished match discard karaychi ka?')) return;
+  clearActiveMatchState();
+  showToast('Saved match discard keli.');
+}
+
+function render(){
+  if(!match) return;
+  const x = inn(), bowler = currentBowler();
+  const crr = x.legal ? (x.runs/(x.legal/6)).toFixed(2) : '0.00';
+  if($('topStatus')) $('topStatus').textContent = 'LIVE MATCH';
+  $('inningsLabel').textContent = match.innings === 1 ? '1st Innings' : '2nd Innings';
+  $('score').textContent = x.runs + '/' + x.wickets;
+  $('oversLine').textContent = `${overText(x.legal)} / ${match.overs} overs • CRR ${crr}`;
+  $('battingTeam').textContent = match.teams[match.bat];
+  if($('appHeaderTitle')) $('appHeaderTitle').textContent = `${match.teams.A} v/s ${match.teams.B}`;
+  if($('settingsBowlerLimit')) $('settingsBowlerLimit').textContent = `Max ${match.maxBowlerOvers || 4} ov/bowler`;
+  if(match.innings === 2){
+    const target = match.inningsData[0].runs + 1, rem = Math.max(0, target - x.runs), ballsLeft = Math.max(0, match.overs*6 - x.legal);
+    const rrr = ballsLeft ? ((rem/ballsLeft)*6).toFixed(2) : '0.00';
+    $('targetLine').textContent = `Target: ${target} • Need ${rem} in ${ballsLeft} balls • RRR ${rrr}`;
+  } else $('targetLine').textContent = '';
+
+  const s = x.batters[x.striker], n = x.batters[x.non];
+  $('strikerName').textContent = s && !s.out ? s.name : 'Select Incoming Batter';
+  $('strikerStats').textContent = s ? `${s.r} (${s.b}) • 4s:${s.f4} 6s:${s.f6} • SR ${sr(s)}` : '-';
+  $('nonName').textContent = n && !n.out ? n.name : 'Select Incoming Batter';
+  $('nonStats').textContent = n ? `${n.r} (${n.b}) • 4s:${n.f4} 6s:${n.f6} • SR ${sr(n)}` : '-';
+  if($('strikerCard')) $('strikerCard').classList.toggle('active', Boolean(s && !s.out));
+  if($('nonCard')) $('nonCard').classList.toggle('active', false);
+
+  if($('currentPlayers')) $('currentPlayers').textContent = `Striker*: ${s&&!s.out?s.name:'Select'} • Non-striker: ${n&&!n.out?n.name:'Select'} • Bowler: ${bowler?bowler.name:'Select'}`;
+  $('currentBowlerDisplay').textContent = bowler ? bowler.name : 'No bowler selected';
+  if(x.inningsComplete){
+    $('bowlerGate').textContent = '1st Innings complete — score stopped. Undo kela tarach over continue hoil.';
+    $('bowlerGate').classList.remove('hidden');
+  } else {
+    $('bowlerGate').textContent = 'Over complete. Select the next bowler before bowling the next ball.';
+    $('bowlerGate').classList.toggle('hidden', !x.needsBowler);
+  }
+  document.querySelectorAll('.scorebtn').forEach(btn => btn.disabled = Boolean(x.needsBowler || x.inningsComplete));
+
+  $('strikerSelect').innerHTML = x.batters.map((p,i)=>`<option value="${i}" ${i===x.striker?'selected':''} ${p.out?'disabled':''}>${esc(p.name)}${p.out?' (out)':''}</option>`).join('');
+  $('nonSelect').innerHTML = x.batters.map((p,i)=>`<option value="${i}" ${i===x.non?'selected':''} ${p.out?'disabled':''}>${esc(p.name)}${p.out?' (out)':''}</option>`).join('');
+
+  $('battingCard').innerHTML = '<table><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th><th>Status</th></tr>' +
+    x.batters.map(p=>`<tr><td>${esc(p.name)}</td><td>${p.r}</td><td>${p.b}</td><td>${p.f4}</td><td>${p.f6}</td><td>${sr(p)}</td><td>${esc(p.dismissal)}</td></tr>`).join('') +
+    `</table><p class="small muted">Extras: W ${x.extras.wide} • NB ${x.extras.nb} • B ${x.extras.bye} • LB ${x.extras.lb}</p>`;
+
+  $('bowlingCard').innerHTML = '<table><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>Econ</th><th>Wd</th><th>NB</th></tr>' +
+    x.bowlers.map(p=>`<tr><td>${esc(p.name)}</td><td>${overText(p.balls)}</td><td>${p.r}</td><td>${p.w}</td><td>${econ(p)}</td><td>${p.wide}</td><td>${p.nb}</td></tr>`).join('') + '</table>';
+
+  const bOvers = bowler ? overText(bowler.balls) : '0.0';
+  const bEcon = bowler ? econ(bowler) : '0.00';
+  $('creaseMiniBoard').innerHTML = `
+    <table class="mini-table">
+      <thead><tr><th>Batsman</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead>
+      <tbody>
+        <tr>
+          <td class="bat-active">${s && !s.out ? esc(s.name) + '*' : '-'}</td>
+          <td>${s ? s.r : 0}</td><td>${s ? s.b : 0}</td><td>${s ? s.f4 : 0}</td><td>${s ? s.f6 : 0}</td><td>${s ? sr(s) : '0.00'}</td>
+        </tr>
+        <tr>
+          <td>${n && !n.out ? esc(n.name) : '-'}</td>
+          <td>${n ? n.r : 0}</td><td>${n ? n.b : 0}</td><td>${n ? n.f4 : 0}</td><td>${n ? n.f6 : 0}</td><td>${n ? sr(n) : '0.00'}</td>
+        </tr>
+        <tr class="bowler-hdr"><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ER</th></tr>
+        <tr class="bowler-row">
+          <td class="bowl-active">${bowler ? esc(bowler.name) : '-'}</td>
+          <td>${bOvers}</td><td>${bowler ? computeMaidens(x, bowler.name) : 0}</td><td>${bowler ? bowler.r : 0}</td><td>${bowler ? bowler.w : 0}</td><td>${bEcon}</td>
+        </tr>
+      </tbody>
+    </table>`;
+  if($('powerplayBadgeBox')){
+    const pp = getCurrentPowerplayLabel(match, x);
+    $('powerplayBadgeBox').innerHTML = pp ? `<span class="pp-badge">⚡ ${pp}</span>` : '';
+  }
+  if($('rrrBarBox')){
+    if(match.innings === 2){
+      const target = match.inningsData[0].runs + 1;
+      const pct = Math.min(100, Math.round((x.runs / Math.max(1, target)) * 100));
+      $('rrrBarBox').classList.remove('hidden');
+      $('rrrBarBox').innerHTML = `<div class="rrr-wrap"><div class="rrr-top"><span>Chase Progress: ${x.runs}/${target}</span><span>${pct}%</span></div><div class="rrr-bar"><div class="rrr-fill" style="width:${pct}%"></div></div></div>`;
+    } else {
+      $('rrrBarBox').classList.add('hidden');
+    }
+  }
+  if($('partnershipBox')){
+    const sB = x.batters[x.striker], nB = x.batters[x.non];
+    const pRuns = (sB ? sB.r : 0) + (nB ? nB.r : 0);
+    const pBalls = (sB ? sB.b : 0) + (nB ? nB.b : 0);
+    $('partnershipBox').innerHTML = `<span class="partner-chip">Current Pair: ${pRuns} (${pBalls})</span>` + (sB && sB.r >= 50 ? `<span class="partner-chip">🎯 ${esc(sB.name)} ${sB.r >= 100 ? '100*' : '50*'}</span>` : '');
+  }
+  renderThisOver(x);
+  saveActiveMatchState();
+}
+
+function permanentBack(){
+  const modalEl = $('modal');
+  if(modalEl && !modalEl.classList.contains('hidden')){
+    closeModal();
+    return;
+  }
+  goBack();
+}
+function openModal(content, locked=false){
+  modalLocked = locked;
+  $('modalContent').innerHTML = content;
+  $('modal').classList.remove('hidden');
+}
+function closeModal(){
+  modalLocked = false;
+  $('modal').classList.add('hidden');
+  if($('modalContent')) $('modalContent').innerHTML = '';
+}
+function esc(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+if($('recentMatchesBox')) renderRecentMatches();
+if($('settingsFxBtn')) $('settingsFxBtn').textContent = isFxEnabled() ? 'ON' : 'OFF';
+show('home');
+
+(function initOfflinePWA(){
+  try{
+    const manifest = {
+      name: 'GullyPulse',
+      short_name: 'GullyPulse',
+      start_url: '.',
+      display: 'standalone',
+      background_color: '#050811',
+      theme_color: '#15803d',
+      icons: []
+    };
+    const mBlob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
+    const mUrl = URL.createObjectURL(mBlob);
+    const link = document.createElement('link');
+    link.rel = 'manifest'; link.href = mUrl;
+    document.head.appendChild(link);
+    if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+      const swCode = `
+        const CACHE = 'gullypulse-v64';
+        self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])).catch(()=>{})); self.skipWaiting(); });
+        self.addEventListener('fetch', e => {
+          if(e.request.method !== 'GET') return;
+          e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
+            const copy = res.clone();
+            caches.open(CACHE).then(c => c.put(e.request, copy)).catch(()=>{});
+            return res;
+          }).catch(()=>r)));
+        });
+      `;
+      const swBlob = new Blob([swCode], {type:'application/javascript'});
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(()=>{});
+    }
+  }catch(e){}
+})();
+
+
+window.addEventListener('error', function(ev){
+  try{
+    if(ev && ev.message) showToast('Recovered: ' + String(ev.message).slice(0, 50));
+  }catch(e){}
+});
+
+</script>
+<button type="button" class="perm-back-btn" id="permBackBtn" onclick="permanentBack()">← Back</button>
+</body>
+</html>
